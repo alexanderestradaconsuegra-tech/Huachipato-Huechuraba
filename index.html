@@ -712,6 +712,26 @@
     .gallery-note a:hover{color:#fff}
     .form-note a{color:var(--blue);font-weight:600;text-decoration:underline;text-underline-offset:3px}
 
+    /* HERO ESCRITORIO: título sobre el equipo, igual que en móvil */
+    @media (min-width:721px){
+      .hero{min-height:max(820px,48vw);background-position:center 16%}
+      .hero:before{background:linear-gradient(180deg,rgba(3,15,26,.66) 0%,rgba(3,15,26,.48) 26%,rgba(3,15,26,.12) 48%,rgba(3,15,26,.10) 62%,rgba(3,15,26,.76) 100%)}
+      .hero-inner{padding:130px 0 38px;align-self:stretch;display:flex;flex-direction:column;justify-content:space-between}
+      .hero-copy{max-width:none}
+      .hero h1{font-size:clamp(2.75rem,4.6vw,4.85rem);line-height:.9;max-width:none;margin:12px 0 10px;text-wrap:normal}
+      .hero p{font-size:.92rem;max-width:560px}
+      .hero-actions{margin-top:12px}
+      .hero-stats{margin-top:0}
+    }
+    @media (min-width:981px){
+      .hero-copy{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(290px,.85fr);column-gap:28px;row-gap:10px;align-items:start}
+      .hero-badge{grid-column:1/-1;justify-self:start}
+      .hero h1{grid-column:1;grid-row:2/4;margin:0}
+      .hero-copy>p{grid-column:2;grid-row:2;margin:0;align-self:end}
+      .hero-actions{grid-column:2;grid-row:3;margin-top:0}
+      .hero-actions .btn{min-height:44px;padding:0 14px;font-size:.78rem}
+    }
+
   </style>
 </head>
 <body>
