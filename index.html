@@ -712,14 +712,13 @@
     .gallery-note a:hover{color:#fff}
     .form-note a{color:var(--blue);font-weight:600;text-decoration:underline;text-underline-offset:3px}
 
-    /* HERO ESCRITORIO: conservar el diseño original, título en dos líneas */
+    /* Hero desktop: encabezado arriba y contenido de conversión abajo. */
     @media (min-width:721px){
+      .hero-inner{position:relative;min-height:820px;align-self:stretch;margin:0 auto;padding:0 0 38px;display:flex;flex-direction:column;justify-content:flex-end}
       .hero-copy{max-width:100%}
-      .hero h1{max-width:none;text-wrap:normal;position:relative;top:-30px}
-      .hero-badge{position:relative;top:-30px}
-    }
-    @media (min-width:1100px){
-      .hero h1{min-height:2.52em}
+      .hero-badge{position:absolute;top:110px;left:0}
+      .hero h1{position:absolute;top:152px;left:0;right:0;max-width:none;margin:0;font-size:clamp(3rem,6.3vw,6.6rem);text-wrap:normal;white-space:nowrap}
+      .hero h1 span{white-space:nowrap}
     }
 
   </style>
