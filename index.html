@@ -721,34 +721,43 @@
       .hero h1 span{white-space:nowrap}
     }
 
-    /* TORNEO AMIGOS POR EL FÚTBOL 2026 V36 */
+    /* TORNEO AMIGOS POR EL FÚTBOL 2026 V37 */
     .torneo{background:var(--warm-bone);color:var(--ink)}
     .torneo-head{display:flex;align-items:end;justify-content:space-between;gap:30px;margin-bottom:34px}
     .torneo-head .lead{margin:0;max-width:520px}
-    .t-badge{display:inline-flex;align-items:center;gap:10px;margin-top:6px;padding:9px 16px;border-radius:999px;background:var(--graphic-navy);color:#fff;font-size:.74rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
-    .t-badge::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--gold)}
-    .t-wrap{display:grid;grid-template-columns:minmax(0,560px) minmax(0,1fr);gap:28px;align-items:start}
-    .t-videos{display:grid;grid-template-columns:1fr 1fr;gap:14px;position:sticky;top:96px}
-    .t-video{margin:0}
-    .t-video video{display:block;width:100%;aspect-ratio:9/16;object-fit:cover;background:#0A1B2A;border-radius:var(--radius-card);box-shadow:var(--shadow)}
-    .t-video figcaption{margin-top:10px;font-size:.74rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--smoke)}
-    .t-photos{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-    .t-photos .g-item{aspect-ratio:1.25;border-radius:var(--radius-card)}
-    .t-photos .g-item:first-child{grid-column:1/-1;aspect-ratio:1.9}
-    .t-photos .g-item img{object-position:center 40%}
-    .torneo .gallery-note{color:var(--smoke)}
+    .t-chip{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;font-size:.7rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);color:#fff;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+    .t-chip::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--gold)}
+    .t-feature{display:grid;grid-template-columns:1.1fr 1fr 1fr;gap:18px;padding:28px;border-radius:28px;background:var(--graphic-navy);color:#fff;box-shadow:var(--shadow)}
+    .t-feat-copy{display:flex;flex-direction:column;gap:14px;min-width:0}
+    .t-feat-copy h3{font-family:"Barlow Condensed",sans-serif;font-size:clamp(2.6rem,4.4vw,4.2rem);line-height:.9;text-transform:uppercase;letter-spacing:-.025em;margin:4px 0 0}
+    .t-feat-copy p{margin:0;color:#A9BBC7;line-height:1.65;font-size:.95rem}
+    .t-feat-copy .g-item{margin-top:auto;aspect-ratio:1.333;border-radius:18px}
+    .t-video{margin:0;min-width:0}
+    .t-video video{display:block;width:100%;aspect-ratio:9/16;object-fit:cover;background:#0A1B2A;border-radius:18px}
+    .t-video figcaption{margin-top:10px;font-size:.72rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#8FA3B1}
+    .t-sub{display:flex;align-items:end;justify-content:space-between;gap:20px;margin:54px 0 18px}
+    .t-sub h3{font-family:"Barlow Condensed",sans-serif;font-size:clamp(1.9rem,3vw,2.6rem);line-height:.95;text-transform:uppercase;margin:0;letter-spacing:-.02em}
+    .t-sub span{font-size:.78rem;font-weight:700;color:var(--smoke)}
+    .t-podios{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+    .torneo .t-podios .g-item{aspect-ratio:1.1;border-radius:var(--radius-card)}
+    .t-podios .t-chip{position:absolute;top:14px;left:14px;z-index:1}
+    .t-strip{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x proximity;padding-bottom:14px;scrollbar-width:thin;scrollbar-color:#9DB0BD transparent;-webkit-overflow-scrolling:touch}
+    .torneo .t-strip .g-item{flex:0 0 auto;height:340px;aspect-ratio:var(--ar);border-radius:var(--radius-card);scroll-snap-align:start}
+    .torneo .gallery-note{margin-top:30px;color:var(--smoke)}
     .torneo .gallery-note a{color:var(--blue)}
     .torneo .gallery-note a:hover{color:var(--navy)}
     @media(max-width:980px){
       .torneo-head{flex-direction:column;align-items:flex-start}
-      .t-wrap{grid-template-columns:1fr}
-      .t-videos{position:static;max-width:560px}
+      .t-feature{grid-template-columns:1fr 1fr}
+      .t-feat-copy{grid-column:1/-1}
+      .t-feat-copy .g-item{margin-top:6px;aspect-ratio:1.6}
     }
     @media(max-width:720px){
-      .t-videos{gap:10px}
-      .t-photos{gap:8px}
-      .t-photos .g-item{border-radius:16px;aspect-ratio:1.2}
-      .t-photos .g-item:first-child{aspect-ratio:1.6}
+      .t-feature{padding:18px;gap:12px;border-radius:22px}
+      .t-podios{grid-template-columns:1fr;gap:10px}
+      .torneo .t-podios .g-item{aspect-ratio:1.5;border-radius:16px}
+      .torneo .t-strip .g-item{height:250px;border-radius:16px}
+      .t-sub{margin-top:40px;flex-direction:column;align-items:flex-start;gap:4px}
     }
   </style>
 </head>
@@ -933,25 +942,35 @@
     <section class="section torneo" id="torneo" aria-labelledby="torneo-title">
       <div class="container">
         <div class="torneo-head">
-          <div><div class="eyebrow">Amigos por el Fútbol 2026</div><h2 class="title" id="torneo-title">Categoría 2013<br>tricampeona.</h2><span class="t-badge">Tricampeón del torneo Amigos por el Fútbol</span></div>
-          <p class="lead">Así vivimos la premiación del torneo Amigos por el Fútbol: la copa, el podio y la celebración de toda la categoría 2013.</p>
+          <div><div class="eyebrow">Temporada 2026</div><h2 class="title" id="torneo-title">Torneo Amigos<br>por el Fútbol.</h2></div>
+          <p class="lead">Podios, copas y celebraciones de nuestras categorías en el torneo Amigos por el Fútbol 2026.</p>
         </div>
-        <div class="t-wrap">
-          <div class="t-videos">
-            <figure class="t-video"><video controls playsinline preload="none" poster="assets/torneo-tricampeon-poster.webp" data-hd="assets/torneo-tricampeon-1080.mp4" aria-label="Video: celebración de la categoría 2013 en el podio"><source src="assets/torneo-tricampeon-720.mp4" type="video/mp4"></video><figcaption>Celebración en el podio</figcaption></figure>
-            <figure class="t-video"><video controls playsinline preload="none" poster="assets/torneo-copa-poster.webp" data-hd="assets/torneo-copa-1080.mp4" aria-label="Video: entrega de la copa a la categoría 2013"><source src="assets/torneo-copa-720.mp4" type="video/mp4"></video><figcaption>Entrega de la copa</figcaption></figure>
+        <div class="t-feature">
+          <div class="t-feat-copy">
+            <span class="t-chip" style="align-self:flex-start">Categoría 2013</span>
+            <h3>Tricampeones.</h3>
+            <p>La categoría 2013 volvió a subir a lo más alto del podio y se quedó con la copa del torneo Amigos por el Fútbol. Mira la celebración.</p>
+            <button class="g-item t-item" type="button" style="--ar:1.333" data-group="torneo" data-full="assets/torneo-02-lg.webp" data-cap="Categoría 2013 · Tricampeón" aria-label="Ampliar foto: Categoría 2013 · Tricampeón"><img src="assets/torneo-02-sm.webp" srcset="assets/torneo-02-sm.webp 800w, assets/torneo-02-lg.webp 1800w" sizes="(max-width:720px) 90vw, 400px" alt="Jugadores de la categoría 2013 celebrando con los brazos en alto sobre el podio del torneo" loading="lazy" decoding="async"><span class="g-cap">Campeones en el podio</span></button>
           </div>
-          <div class="t-photos">
-          <button class="g-item t-item" type="button" style="--ar:1.333" data-group="torneo" data-full="assets/torneo-01-lg.webp" aria-label="Ampliar foto: Plantel y cuerpo técnico"><img src="assets/torneo-01-sm.webp" srcset="assets/torneo-01-sm.webp 800w, assets/torneo-01-lg.webp 1800w" sizes="(max-width:720px) 50vw, 320px" alt="Plantel categoría 2013 de Huachipato Huechuraba junto a su cuerpo técnico" loading="lazy" decoding="async"><span class="g-cap">Plantel y cuerpo técnico</span></button>
-          <button class="g-item t-item" type="button" style="--ar:1.333" data-group="torneo" data-full="assets/torneo-02-lg.webp" aria-label="Ampliar foto: Campeones en el podio"><img src="assets/torneo-02-sm.webp" srcset="assets/torneo-02-sm.webp 800w, assets/torneo-02-lg.webp 1800w" sizes="(max-width:720px) 50vw, 320px" alt="Jugadores celebrando con los brazos en alto sobre el podio del torneo" loading="lazy" decoding="async"><span class="g-cap">Campeones en el podio</span></button>
-          <button class="g-item t-item" type="button" style="--ar:1.333" data-group="torneo" data-full="assets/torneo-03-lg.webp" aria-label="Ampliar foto: Copa en alto"><img src="assets/torneo-03-sm.webp" srcset="assets/torneo-03-sm.webp 800w, assets/torneo-03-lg.webp 1800w" sizes="(max-width:720px) 50vw, 320px" alt="Equipo levantando la copa del torneo Amigos por el Fútbol en el podio" loading="lazy" decoding="async"><span class="g-cap">Copa en alto</span></button>
-          <button class="g-item t-item" type="button" style="--ar:1.333" data-group="torneo" data-full="assets/torneo-04-lg.webp" aria-label="Ampliar foto: Medalla al cuello"><img src="assets/torneo-04-sm.webp" srcset="assets/torneo-04-sm.webp 800w, assets/torneo-04-lg.webp 1800w" sizes="(max-width:720px) 50vw, 320px" alt="Jugadores de la categoría 2013 con medallas y copa frente al lienzo del torneo" loading="lazy" decoding="async"><span class="g-cap">Medalla al cuello</span></button>
-          <button class="g-item t-item" type="button" style="--ar:1.333" data-group="torneo" data-full="assets/torneo-05-lg.webp" aria-label="Ampliar foto: Orgullo Huachipato"><img src="assets/torneo-05-sm.webp" srcset="assets/torneo-05-sm.webp 800w, assets/torneo-05-lg.webp 1800w" sizes="(max-width:720px) 50vw, 320px" alt="Jugadores de Huachipato Huechuraba abrazados junto al lienzo del torneo" loading="lazy" decoding="async"><span class="g-cap">Orgullo Huachipato</span></button>
-          <button class="g-item t-item" type="button" style="--ar:1.333" data-group="torneo" data-full="assets/torneo-06-lg.webp" aria-label="Ampliar foto: Tricampeones"><img src="assets/torneo-06-sm.webp" srcset="assets/torneo-06-sm.webp 800w, assets/torneo-06-lg.webp 1800w" sizes="(max-width:720px) 50vw, 320px" alt="Jugadores posando con la copa de campeones junto a su entrenador" loading="lazy" decoding="async"><span class="g-cap">Tricampeones</span></button>
-          <button class="g-item t-item" type="button" style="--ar:0.75" data-group="torneo" data-full="assets/torneo-07-lg.webp" aria-label="Ampliar foto: Los campeones"><img src="assets/torneo-07-sm.webp" srcset="assets/torneo-07-sm.webp 800w, assets/torneo-07-lg.webp 1800w" sizes="(max-width:720px) 50vw, 320px" alt="Tres jugadores de Huachipato Huechuraba posando con medallas y la copa" loading="lazy" decoding="async"><span class="g-cap">Los campeones</span></button>
-          </div>
+          <figure class="t-video"><video controls playsinline preload="none" poster="assets/torneo-tricampeon-poster.webp" data-hd="assets/torneo-tricampeon-1080.mp4" aria-label="Video: celebración de la categoría 2013 tricampeona en el podio"><source src="assets/torneo-tricampeon-720.mp4" type="video/mp4"></video><figcaption>Celebración en el podio</figcaption></figure>
+          <figure class="t-video"><video controls playsinline preload="none" poster="assets/torneo-copa-poster.webp" data-hd="assets/torneo-copa-1080.mp4" aria-label="Video: entrega de la copa a la categoría 2013"><source src="assets/torneo-copa-720.mp4" type="video/mp4"></video><figcaption>Entrega de la copa</figcaption></figure>
         </div>
-        <p class="gallery-note">Videos y fotos del torneo publicados con autorización de los apoderados. Los niños de otros equipos aparecen con el rostro difuminado o fueron retirados de las imágenes. ¿Apareces en un registro y quieres que lo retiremos? <a href="https://wa.me/56945911596" data-wa="Hola, quiero solicitar el retiro de un video o foto del sitio web de Huachipato Huechuraba." target="_blank" rel="noopener">Escríbenos por WhatsApp</a> y lo quitamos a la brevedad. <a href="/privacidad">Política de privacidad</a>.</p>
+        <div class="t-sub"><h3>Más podios</h3><span>Otras categorías en el torneo</span></div>
+        <div class="t-podios">
+          <button class="g-item t-item" type="button" style="--ar:1.333" data-group="torneo" data-full="assets/torneo-03-lg.webp" data-cap="Categoría 2015 · Copa en alto" aria-label="Ampliar foto: Categoría 2015 · Copa en alto"><img src="assets/torneo-03-sm.webp" srcset="assets/torneo-03-sm.webp 800w, assets/torneo-03-lg.webp 1800w" sizes="(max-width:720px) 90vw, 400px" alt="Equipo de la categoría 2015 levantando la copa en el podio del torneo Amigos por el Fútbol" loading="lazy" decoding="async"><span class="t-chip">Categoría 2015</span><span class="g-cap">Copa en alto</span></button>
+          <button class="g-item t-item" type="button" style="--ar:1.333" data-group="torneo" data-full="assets/torneo-04-lg.webp" data-cap="Sub 7 · Subcampeón" aria-label="Ampliar foto: Sub 7 · Subcampeón"><img src="assets/torneo-04-sm.webp" srcset="assets/torneo-04-sm.webp 800w, assets/torneo-04-lg.webp 1800w" sizes="(max-width:720px) 90vw, 400px" alt="Jugadores sub 7 con medallas y copa frente al lienzo del torneo" loading="lazy" decoding="async"><span class="t-chip">Sub 7</span><span class="g-cap">Subcampeón</span></button>
+          <button class="g-item t-item" type="button" style="--ar:1.333" data-group="torneo" data-full="assets/torneo-05-lg.webp" data-cap="Sub 9 · Subcampeón" aria-label="Ampliar foto: Sub 9 · Subcampeón"><img src="assets/torneo-05-sm.webp" srcset="assets/torneo-05-sm.webp 800w, assets/torneo-05-lg.webp 1800w" sizes="(max-width:720px) 90vw, 400px" alt="Jugadores sub 9 abrazados junto al lienzo del torneo" loading="lazy" decoding="async"><span class="t-chip">Sub 9</span><span class="g-cap">Subcampeón</span></button>
+        </div>
+        <div class="t-sub"><h3>Momentos del torneo</h3><span>Desliza para ver más</span></div>
+        <div class="t-strip" tabindex="-1">
+          <button class="g-item t-item" type="button" style="--ar:1.333" data-group="torneo" data-full="assets/torneo-01-lg.webp" aria-label="Ampliar foto: Plantel y cuerpo técnico"><img src="assets/torneo-01-sm.webp" srcset="assets/torneo-01-sm.webp 800w, assets/torneo-01-lg.webp 1800w" sizes="(max-width:720px) 70vw, 460px" alt="Plantel de Huachipato Huechuraba junto a su cuerpo técnico" loading="lazy" decoding="async"><span class="g-cap">Plantel y cuerpo técnico</span></button>
+          <button class="g-item t-item" type="button" style="--ar:1.333" data-group="torneo" data-full="assets/torneo-08-lg.webp" aria-label="Ampliar foto: Foto de equipo"><img src="assets/torneo-08-sm.webp" srcset="assets/torneo-08-sm.webp 800w, assets/torneo-08-lg.webp 1800w" sizes="(max-width:720px) 70vw, 460px" alt="Equipo de Huachipato Huechuraba posando en la cancha antes del partido" loading="lazy" decoding="async"><span class="g-cap">Foto de equipo</span></button>
+          <button class="g-item t-item" type="button" style="--ar:0.75" data-group="torneo" data-full="assets/torneo-09-lg.webp" aria-label="Ampliar foto: La charla"><img src="assets/torneo-09-sm.webp" srcset="assets/torneo-09-sm.webp 800w, assets/torneo-09-lg.webp 1800w" sizes="(max-width:720px) 70vw, 460px" alt="Equipo de Huachipato Huechuraba reunido en círculo abrazado antes de jugar" loading="lazy" decoding="async"><span class="g-cap">La charla</span></button>
+          <button class="g-item t-item" type="button" style="--ar:0.75" data-group="torneo" data-full="assets/torneo-10-lg.webp" aria-label="Ampliar foto: Todos juntos"><img src="assets/torneo-10-sm.webp" srcset="assets/torneo-10-sm.webp 800w, assets/torneo-10-lg.webp 1800w" sizes="(max-width:720px) 70vw, 460px" alt="Niños de Huachipato Huechuraba abrazados en círculo en la cancha" loading="lazy" decoding="async"><span class="g-cap">Todos juntos</span></button>
+          <button class="g-item t-item" type="button" style="--ar:1.333" data-group="torneo" data-full="assets/torneo-06-lg.webp" aria-label="Ampliar foto: Con la copa"><img src="assets/torneo-06-sm.webp" srcset="assets/torneo-06-sm.webp 800w, assets/torneo-06-lg.webp 1800w" sizes="(max-width:720px) 70vw, 460px" alt="Jugadores posando con la copa junto a su entrenador" loading="lazy" decoding="async"><span class="g-cap">Con la copa</span></button>
+          <button class="g-item t-item" type="button" style="--ar:0.75" data-group="torneo" data-full="assets/torneo-07-lg.webp" aria-label="Ampliar foto: Medallas al cuello"><img src="assets/torneo-07-sm.webp" srcset="assets/torneo-07-sm.webp 800w, assets/torneo-07-lg.webp 1800w" sizes="(max-width:720px) 70vw, 460px" alt="Tres jugadores de Huachipato Huechuraba posando con medallas y la copa" loading="lazy" decoding="async"><span class="g-cap">Medallas al cuello</span></button>
+        </div>
+        <p class="gallery-note">Videos y fotos del torneo publicados con autorización de los apoderados. ¿Apareces en un registro y quieres que lo retiremos? <a href="https://wa.me/56945911596" data-wa="Hola, quiero solicitar el retiro de un video o foto del sitio web de Huachipato Huechuraba." target="_blank" rel="noopener">Escríbenos por WhatsApp</a> y lo quitamos a la brevedad. <a href="/privacidad">Política de privacidad</a>.</p>
       </div>
     </section>
 
@@ -1179,7 +1198,7 @@
         markGroup('.method-head > *, .session-card',80);
         markGroup('.pathway-head > *, .path-step, .path-note',70);
         markGroup('.gallery-head > *, .g-item',60);
-        markGroup('.torneo-head > *, .t-video, .t-item',60);
+        markGroup('.torneo-head > *, .t-feature, .t-podios .t-item',70);
         markGroup('.booking-copy > *, .booking .form',75);
         markGroup('.store-head > *, .product',75);
         markGroup('.location > .container > .eyebrow, .location > .container > .title, .loc-card, .map',75);
@@ -1255,7 +1274,7 @@
         var it=gItems[lbIndex],img=it.querySelector('img');
         lbImg.classList.remove('is-in');
         lbImg.src=it.dataset.full;lbImg.alt=img.alt;
-        lbCap.textContent=it.querySelector('.g-cap').textContent;
+        lbCap.textContent=it.dataset.cap||it.querySelector('.g-cap').textContent;
         lbCount.textContent=(lbIndex+1)+' / '+gItems.length;
         requestAnimationFrame(function(){lbImg.classList.add('is-in');});
       }
