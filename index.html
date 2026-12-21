@@ -817,6 +817,76 @@
     @media(max-width:1100px){.tr-grid{grid-template-columns:repeat(3,1fr)}}
     @media(max-width:720px){.tr-grid{grid-template-columns:1fr 1fr;gap:8px}.tr-card{padding:14px 12px}.tr-card h4{font-size:1.6rem}.tr-card dd{font-size:.84rem}.tr-feat{grid-column:1/-1;order:-1}}
     @media(prefers-reduced-motion:reduce){.cf-stage.is-cf .g-cap,.proof-photo img{transition:none!important}}
+
+    /* PRETEMPORADA 2027 (bloque temporal: borrar el bloque PRETEMPORADA del HTML, .hs-ui, este CSS y el script marcado) */
+    .hero-slider{position:relative;display:grid}
+    .hero-slider > section{grid-area:1/1;min-width:0}
+    .hero-slider.is-js > section{transition:opacity .6s ease,visibility .6s}
+    .hero-slider.is-js > section:not(.is-on){opacity:0;visibility:hidden;pointer-events:none}
+    .hs-ui{position:absolute;z-index:12;top:128px;right:max(20px,calc((100% - var(--max))/2));display:none;align-items:center;gap:10px;padding:6px;border:1px solid rgba(255,255,255,.2);border-radius:999px;background:rgba(3,15,26,.55);backdrop-filter:blur(10px)}
+    .hero-slider.is-js .hs-ui{display:flex}
+    .hs-btn{width:34px;height:34px;border:0;border-radius:50%;background:transparent;color:#fff;display:grid;place-items:center;cursor:pointer}
+    .hs-btn:hover{background:rgba(255,255,255,.16)}
+    .hs-dots{display:flex;gap:8px;align-items:center}
+    .hs-dot{width:9px;height:9px;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.4);cursor:pointer;position:relative}
+    .hs-dot::after{content:"";position:absolute;inset:-12px}
+    .hs-dot[aria-current="true"]{background:#8FD2FF;width:22px;border-radius:99px}
+    .pre{position:relative;isolation:isolate;display:flex;align-items:flex-end;min-height:820px;color:#fff;background:#04101c;overflow:hidden}
+    .pre-media{position:absolute;inset:0;z-index:-3}
+    .pre-media video,.pre-media img{width:100%;height:100%;object-fit:cover;display:block}
+    .pre-media video{position:absolute;inset:0}
+    .pre::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(3,12,22,.94) 0%,rgba(3,12,22,.78) 38%,rgba(3,12,22,.22) 72%,rgba(3,12,22,.1) 100%),linear-gradient(180deg,rgba(3,12,22,.55) 0%,rgba(3,12,22,0) 24%,rgba(3,12,22,0) 55%,rgba(3,12,22,.94) 100%)}
+    .pre::before{content:"";position:absolute;z-index:-2;inset:0;background:radial-gradient(60% 70% at 18% 62%,rgba(0,85,165,.45),transparent 70%);mix-blend-mode:screen}
+    .pre-inner{padding:150px 0 34px;width:min(calc(100% - 40px),var(--max));margin:auto}
+    .pre-kicker{display:inline-flex;align-items:center;gap:9px;padding:9px 14px;border-radius:999px;background:#F3B33D;color:#071827;font-size:.72rem;font-weight:900;letter-spacing:.16em;text-transform:uppercase}
+    .pre-kicker i{width:8px;height:8px;border-radius:50%;background:#071827;animation:preDot 1.6s ease-in-out infinite}
+    @keyframes preDot{50%{transform:scale(1.6);opacity:.5}}
+    .pre-title{margin:18px 0 0;font-family:"Barlow Condensed",sans-serif;font-weight:900;text-transform:uppercase;line-height:.82;letter-spacing:-.015em;transform:skewX(-7deg);transform-origin:left bottom;text-shadow:0 10px 40px rgba(0,0,0,.45)}
+    .pre-title .l1{display:block;font-size:clamp(4rem,9.6vw,10.4rem);color:#fff}
+    .pre-title .l2{display:flex;align-items:baseline;gap:.18em;flex-wrap:wrap;font-size:clamp(2.4rem,5.4vw,5.8rem);color:#fff;margin-top:.04em}
+    .pre-title .l2 em{font-style:normal;font-size:1.55em;line-height:.8;background:linear-gradient(180deg,#B6EBFF 0%,#12C2FF 55%,#0A7BD6 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 28px rgba(18,194,255,.5))}
+    .pre-sub{display:inline-block;margin-top:16px;padding:11px 26px 11px 20px;background:linear-gradient(90deg,#0A44E0,#0B73C9);clip-path:polygon(0 0,100% 0,calc(100% - 16px) 100%,0 100%);font-family:"Barlow Condensed",sans-serif;font-weight:800;font-size:clamp(1.35rem,2.5vw,2.3rem);line-height:1;letter-spacing:.02em;text-transform:uppercase;font-style:italic}
+    .pre-sub b{color:#8FD2FF;font-weight:900}
+    .pre-info{margin-top:22px;display:grid;grid-template-columns:auto auto 1fr;gap:0;align-items:stretch;max-width:980px}
+    .pre-cell{padding:2px 28px 2px 0;margin-right:28px;border-right:2px solid rgba(143,210,255,.45)}
+    .pre-cell:last-child{border-right:0;margin-right:0;padding-right:0}
+    .pre-cell small{display:block;font-size:.68rem;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:#8FD2FF;margin-bottom:8px}
+    .pre-cell .big{display:block;font-family:"Barlow Condensed",sans-serif;font-weight:800;font-size:clamp(1.4rem,2.1vw,1.95rem);line-height:1;text-transform:uppercase}
+    .pre-cell .hrs{display:block;font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:clamp(1.15rem,1.7vw,1.6rem);line-height:1.05;color:#E4EEF5}
+    .pre-cell .hrs + .big{margin-top:8px}
+    .pre-price{font-family:"Barlow Condensed",sans-serif;font-weight:900;font-size:clamp(3.4rem,5.4vw,5.4rem);line-height:.85;color:#F3B33D;text-shadow:0 0 30px rgba(243,179,61,.35)}
+    .pre-cell .pre-where{font-family:"Barlow Condensed",sans-serif;font-weight:800;font-size:clamp(1.4rem,2.1vw,1.95rem);line-height:1;text-transform:uppercase}
+    .pre-cell .pre-addr{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:1.05rem;font-weight:700;color:#E4EEF5}
+    .pre-cell .pre-addr svg{flex:0 0 auto;color:#12C2FF}
+    .pre-actions{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:24px}
+    .pre-btn{min-height:58px;padding:0 34px;font-size:1.05rem;font-weight:900;letter-spacing:.06em;text-transform:uppercase;background:#F3B33D;color:#071827;box-shadow:0 18px 40px rgba(243,179,61,.32);animation:prePulse 2.6s ease-in-out infinite}
+    .pre-btn:hover{background:#FFC857}
+    @keyframes prePulse{0%,100%{box-shadow:0 18px 40px rgba(243,179,61,.32),0 0 0 0 rgba(243,179,61,.5)}60%{box-shadow:0 18px 40px rgba(243,179,61,.32),0 0 0 16px rgba(243,179,61,0)}}
+    .pre-call{min-height:58px}
+    .hero-slider.is-js > section.is-on .pre-title,.hero-slider.is-js > section.is-on .pre-sub,.hero-slider.is-js > section.is-on .pre-info,.hero-slider.is-js > section.is-on .pre-actions,.hero-slider.is-js > section.is-on .pre-kicker{animation:preIn .8s cubic-bezier(.22,1,.36,1) both}
+    .hero-slider.is-js > section.is-on .pre-title{animation-name:preInSkew}
+    .hero-slider.is-js > section.is-on .pre-sub{animation-delay:.15s}.hero-slider.is-js > section.is-on .pre-info{animation-delay:.28s}.hero-slider.is-js > section.is-on .pre-actions{animation-delay:.4s}
+    @keyframes preIn{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+    @keyframes preInSkew{from{opacity:0;transform:skewX(-7deg) translateX(-40px)}to{opacity:1;transform:skewX(-7deg)}}
+    @media(max-width:900px){.pre-info{grid-template-columns:1fr 1fr}.pre-cell:nth-child(2){border-right:0;margin-right:0;padding-right:0}.pre-cell:nth-child(3){grid-column:1/-1;border-top:2px solid rgba(143,210,255,.3);margin:14px 0 0;padding:14px 0 0;border-right:0}}
+    @media(max-width:720px){
+      .hs-ui{top:112px;right:14px}
+      .pre{min-height:0;align-items:stretch}
+      .pre::after{background:linear-gradient(180deg,rgba(3,12,22,.6) 0%,rgba(3,12,22,.05) 22%,rgba(3,12,22,.1) 34%,rgba(3,12,22,.82) 58%,rgba(3,12,22,.97) 78%)}
+      .pre::before{background:radial-gradient(90% 40% at 30% 70%,rgba(0,85,165,.4),transparent 70%)}
+      .pre-media{bottom:auto;height:min(100%,calc(100vw * 16 / 9 + 40px))}
+      .pre-media video,.pre-media img{object-position:center top}
+      .pre-inner{padding:122px 0 24px;width:min(calc(100% - 28px),var(--max));display:flex;flex-direction:column;justify-content:flex-end;min-height:max(640px,calc(100svh - 74px))}
+      .pre-title .l1{font-size:clamp(3rem,14vw,5rem)}
+      .pre-title .l2{font-size:clamp(1.9rem,9.2vw,3.2rem)}
+      .pre-sub{font-size:1.05rem;margin-top:14px;padding:9px 22px 9px 14px}
+      .pre-info{margin-top:20px;gap:14px 0}
+      .pre-cell{padding-right:12px;margin-right:12px}.pre-cell .big{font-size:1.2rem}.pre-cell .hrs{font-size:1.05rem}.pre-price{font-size:3rem}.pre-cell .pre-where{font-size:1.2rem}.pre-cell .pre-addr{font-size:.92rem}.pre-cell small{margin-bottom:6px}
+      .pre-actions{margin-top:22px}
+      .pre-actions .pre-btn{flex:2 1 0;padding:0 14px}.pre-actions .pre-call{flex:1 1 0;padding:0 14px}
+      .pre-btn{min-height:56px}
+    }
+    @media(prefers-reduced-motion:reduce){.hero-slider.is-js > section{transition:none}.pre-btn,.pre-kicker i,.hero-slider.is-js > section.is-on .pre-title,.hero-slider.is-js > section.is-on .pre-sub,.hero-slider.is-js > section.is-on .pre-info,.hero-slider.is-js > section.is-on .pre-actions,.hero-slider.is-js > section.is-on .pre-kicker{animation:none!important}}
   </style>
 </head>
 <body>
@@ -868,6 +938,30 @@
   </aside>
 
   <main>
+    <div class="hero-slider" id="heroSlider" data-hasta="2027-01-30">
+    <!-- PRETEMPORADA:INICIO -->
+    <section class="pre" id="pretemporada" aria-label="Pretemporada de fútbol 2027">
+      <div class="pre-media" aria-hidden="true">
+        <picture><source media="(max-width:720px)" srcset="assets/pretemporada-hero-movil-poster.webp"><img src="assets/pretemporada-hero-pc-poster.webp" alt="" width="1600" height="900" fetchpriority="high" decoding="async"></picture>
+        <video muted loop playsinline preload="none" data-pc="assets/pretemporada-hero-pc.mp4" data-mobile="assets/pretemporada-hero-movil.mp4" tabindex="-1"></video>
+      </div>
+      <div class="pre-inner">
+        <span class="pre-kicker"><i></i> Abierta a toda la comuna</span>
+        <h2 class="pre-title"><span class="l1">Pretemporada</span><span class="l2">de fútbol <em>2027</em></span></h2>
+        <p class="pre-sub">Entrena como un profesional · <b>del 5 al 30 de enero</b></p>
+        <div class="pre-info">
+          <div class="pre-cell"><small>Días y horarios</small><span class="big">Martes y jueves</span><span class="hrs">18:00 a 19:45 hrs</span><span class="big">Sábados</span><span class="hrs">10:00 a 11:45 hrs</span></div>
+          <div class="pre-cell"><small>12 clases</small><span class="pre-price">$75.000</span></div>
+          <div class="pre-cell"><small>Dónde</small><span class="pre-where">Club Santa Rosa de Huechuraba</span><span class="pre-addr"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>Remura 1212, Huechuraba</span></div>
+        </div>
+        <div class="pre-actions">
+          <a class="btn btn-primary pre-btn" href="https://wa.me/56945911596" data-wa="Hola, quiero inscribirme en la Pretemporada de fútbol 2027 (5 al 30 de enero)." target="_blank" rel="noopener">¡Inscríbete ya!</a>
+          <a class="btn btn-ghost pre-call" href="tel:+56945911596">Llamar</a>
+        </div>
+      </div>
+      <script type="application/ld+json">{"@context":"https://schema.org","@type":"Event","name":"Pretemporada de fútbol 2027 · Huachipato Huechuraba","startDate":"2027-01-05","endDate":"2027-01-30","eventStatus":"https://schema.org/EventScheduled","eventAttendanceMode":"https://schema.org/OfflineEventAttendanceMode","location":{"@type":"Place","name":"Club Santa Rosa de Huechuraba","address":{"@type":"PostalAddress","streetAddress":"Remura 1212","addressLocality":"Huechuraba","addressCountry":"CL"}},"offers":{"@type":"Offer","price":"75000","priceCurrency":"CLP","availability":"https://schema.org/InStock","url":"https://wa.me/56945911596"},"organizer":{"@type":"Organization","name":"Huachipato Huechuraba"}}</script>
+    </section>
+    <!-- PRETEMPORADA:FIN -->
     <section class="hero" id="inicio">
       <div class="container hero-inner">
         <div class="hero-copy">
@@ -888,6 +982,12 @@
         </div>
       </div>
     </section>
+    <div class="hs-ui" role="group" aria-label="Cambiar banner">
+      <button class="hs-btn" type="button" data-hs="-1" aria-label="Banner anterior"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <span class="hs-dots"></span>
+      <button class="hs-btn" type="button" data-hs="1" aria-label="Banner siguiente"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+    </div>
+    </div>
 
     <section class="about" id="escuela">
       <div class="container about-grid">
@@ -1420,6 +1520,53 @@
           addEventListener('resize',render,{passive:true});
           go(active);render();
         });
+      })();
+
+      /* PRETEMPORADA: slider del banner. Se retira solo despues de data-hasta (hora de Chile). Para quitarlo a mano: borrar el bloque PRETEMPORADA, .hs-ui y este script. */
+      (function(){
+        var box=document.getElementById('heroSlider');if(!box)return;
+        var slides=[].slice.call(box.children).filter(function(e){return e.tagName==='SECTION';});
+        var pre=document.getElementById('pretemporada');
+        var hasta=box.getAttribute('data-hasta');
+        var hoy=new Date().toLocaleDateString('en-CA',{timeZone:'America/Santiago'});
+        var ui=box.querySelector('.hs-ui');
+        if(pre&&hasta&&hoy>hasta){pre.remove();ui.remove();return;}
+        if(slides.length<2){ui.remove();return;}
+        var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+        var cur=0,timer=0,paused=false;
+        var dots=ui.querySelector('.hs-dots');
+        slides.forEach(function(sl,i){
+          var b=document.createElement('button');b.type='button';b.className='hs-dot';
+          b.setAttribute('aria-label',i===0?'Ver pretemporada 2027':'Ver la escuela');
+          b.addEventListener('click',function(){go(i,true);});dots.appendChild(b);
+        });
+        function go(i,user){
+          cur=(i+slides.length)%slides.length;
+          slides.forEach(function(sl,k){
+            var on=k===cur;sl.classList.toggle('is-on',on);
+            if(on)sl.removeAttribute('inert');else sl.setAttribute('inert','');
+            sl.setAttribute('aria-hidden',on?'false':'true');
+          });
+          [].slice.call(dots.children).forEach(function(d,k){d.setAttribute('aria-current',k===cur?'true':'false');});
+          if(user)restart();
+          if(typeof syncVid==='function')syncVid();
+        }
+        function restart(){clearInterval(timer);if(reduce)return;timer=setInterval(function(){if(!paused&&!document.hidden)go(cur+1);},8000);}
+        ui.querySelectorAll('[data-hs]').forEach(function(b){b.addEventListener('click',function(){go(cur+Number(b.dataset.hs),true);});});
+        box.addEventListener('pointerenter',function(){paused=true;});box.addEventListener('pointerleave',function(){paused=false;});
+        box.addEventListener('focusin',function(){paused=true;});box.addEventListener('focusout',function(){paused=false;});
+        var x0=null;
+        box.addEventListener('touchstart',function(e){x0=e.touches[0].clientX;},{passive:true});
+        box.addEventListener('touchend',function(e){if(x0===null)return;var dx=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(dx)>60)go(cur+(dx<0?1:-1),true);});
+        /* video de fondo: solo con buena conexion, sin movimiento reducido y solo mientras la diapositiva esta visible */
+        var vid=pre&&pre.querySelector('video');
+        var cn=navigator.connection||{};
+        var okVid=vid&&!reduce&&!cn.saveData&&(!cn.effectiveType||cn.effectiveType==='4g');
+        if(okVid){vid.src=matchMedia('(max-width:720px)').matches?vid.dataset.mobile:vid.dataset.pc;}
+        function syncVid(){if(!okVid)return;if(pre.classList.contains('is-on')&&!document.hidden){var pr=vid.play();if(pr&&pr.catch)pr.catch(function(){});}else vid.pause();}
+        document.addEventListener('visibilitychange',syncVid);
+        box.classList.add('is-js');
+        go(0,false);restart();syncVid();
       })();
 
       /* Torneo: video HD solo con buena conexión; uno a la vez */
