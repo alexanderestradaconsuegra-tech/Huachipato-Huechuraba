@@ -1,6 +1,6 @@
 # Huachipato Huechuraba — Landing
 
-Sitio estático single-file desplegado en Vercel: https://huachipato-huechuraba.vercel.app/
+Sitio estático single-file: https://huachipatohuechuraba.cl/ (EasyPanel; antes en Vercel).
 
 ## Estructura
 
@@ -34,14 +34,30 @@ Probar en local: `python3 -m http.server 8000` y abrir http://localhost:8000
 `hero-team-1920.webp` se sirve solo en escritorio con densidad 1x; el resto usa `hero-team-4k.webp`.
 Si se reemplaza la foto, regenerar ambas con el mismo encuadre 16:9.
 
+## Despliegue en EasyPanel (alternativa a Vercel)
+
+El repo incluye `Dockerfile` y `nginx.conf` (replican las cabeceras, el caché y las URLs limpias de `vercel.json`).
+
+1. EasyPanel → proyecto → **App** → Source: **GitHub** (repo `Huachipato-Huechuraba`, rama `main`).
+2. Build: **Dockerfile** (ruta `Dockerfile`, contexto `/`).
+3. Domains: agregar el dominio; puerto del proxy **80**; activar HTTPS (Let's Encrypt).
+4. DNS: registro A del dominio (y de `www`) apuntando a la IP del VPS.
+5. Activar auto-deploy (webhook de GitHub) para que cada merge a `main` publique solo.
+
+Probado localmente con nginx: `/` 200, `/privacidad` 200, `/privacidad.html` redirige a `/privacidad`, rutas inexistentes devuelven 404 con la página de error, y no se sirven `Dockerfile`, `nginx.conf` ni `vercel.json`.
+
 ## Checklist de lanzamiento (dominio propio)
 
-1. Vercel → Project → Settings → Domains: agregar el dominio y copiar los registros DNS que indique (A para el apex, CNAME para `www`). Dejar un solo dominio principal; el otro redirige.
-2. Reemplazar `huachipato-huechuraba.vercel.app` por el dominio nuevo en `index.html` (canonical, og:url, og:image, twitter:image, JSON-LD) y crear `robots.txt` + `sitemap.xml` con el dominio nuevo.
-3. Agregar en `vercel.json` una redirección permanente desde `huachipato-huechuraba.vercel.app` al dominio nuevo.
-4. Google Search Console: propiedad de dominio (TXT en DNS) → enviar `sitemap.xml` → "Inspeccionar URL" de la portada → "Solicitar indexación".
-5. Google Business Profile (ficha de la escuela, mismo nombre/dirección/teléfono que la web) y enlace de la web en Instagram.
-6. Actualizar el enlace en WhatsApp Business y redes; refrescar la vista previa con el depurador de Facebook (Scrape Again).
+Hecho: dominio `huachipatohuechuraba.cl` inscrito en NIC Chile, DNS en Cloudflare (registros A a la IP del VPS, sin proxy), etiquetas canónicas, `robots.txt`, `sitemap.xml` y redirección de `www` al dominio principal.
+
+Pendiente (los hace el cliente o el prestador con su cuenta):
+
+1. Google Search Console: propiedad de dominio (registro TXT en Cloudflare) -> enviar `https://huachipatohuechuraba.cl/sitemap.xml` -> "Inspeccionar URL" de la portada -> "Solicitar indexación".
+2. Google Business Profile (ficha de la escuela con el mismo nombre, dirección y teléfono que la web) y el enlace del sitio en la ficha.
+3. Enlace del sitio en la bio de Instagram y en WhatsApp Business.
+4. Refrescar la vista previa al compartir con el depurador de Facebook (Scrape Again).
+5. Bing Webmaster Tools (importar desde Search Console).
+6. Si se quita el sitio de Vercel, eliminar ese proyecto para no tener contenido duplicado.
 
 ## Métricas de referencia (Lighthouse, local sin compresión)
 
