@@ -1,4 +1,4 @@
-# Melga (nombre provisorio)
+# Brota
 
 Landing y sistema de gestión agrícola: siembras, labores, carencias, cosecha por lote, ventas, cobranza y margen por cuartel.
 Vite sin framework. Proyecto independiente del sitio que vive en la raíz del repositorio.
