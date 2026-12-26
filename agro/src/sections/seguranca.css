@@ -1,0 +1,2 @@
+.seguranca { padding: clamp(240px, 38vh, 340px) var(--lado) clamp(120px, 20vh, 200px); text-align: center; } .seguranca .lead { max-width: 510px; margin: 24px auto 0; }
+@media (max-width: 760px) { .seguranca { padding: 220px 20px 110px; } }
