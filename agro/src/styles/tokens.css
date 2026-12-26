@@ -1,0 +1,12 @@
+:root {
+  --pagina: #eceee9; --papel: #f6f6f2; --tinta: #111511; --tinta-2: #565d57; --tinta-3: #737a74; --fio: rgba(17, 21, 17, 0.08); --fio-forte: rgba(17, 21, 17, 0.16);
+  --verde-900: #1d3a1c; --verde-700: #2c6a2c; --verde-500: #4f9a3f; --verde-200: #cfe6c7; --verde-100: #e8f2e3;
+  --azul-600: #2d68c4; --azul-100: #e3edfa; --verm-600: #b93d32; --verm-100: #fbe6e3; --ambar-600: #8f590a; --ambar-100: #fbefd8;
+  --vidro: rgba(255, 255, 255, 0.18); --vidro-claro: rgba(255, 255, 255, 0.74); --vidro-fio: rgba(255, 255, 255, 0.3); --vidro-blur: blur(22px) saturate(1.35);
+  --serifa: 'Newsreader Variable', Georgia, serif; --sans: 'Geist Variable', system-ui, sans-serif; --mono: 'Geist Mono Variable', ui-monospace, monospace;
+  --t-hero: clamp(42px, min(5.3vw, 8.9vh), 104px); --t-titulo: clamp(34px, 3.75vw, 64px); --t-tarjeta: clamp(25px, 2.05vw, 33px); --t-lead: clamp(16px, 1.25vw, 18.5px);
+  --margem: 8px; --r-card: 28px; --r-dentro: 20px; --r-app: 16px; --r-pilula: 999px; --lado: clamp(20px, 3.3vw, 48px);
+  --ease: cubic-bezier(0.22, 1, 0.36, 1); --ease-io: cubic-bezier(0.65, 0, 0.35, 1); --t-micro: 0.32s;
+  --sombra-app: 0 1px 2px rgba(17, 21, 17, 0.06), 0 40px 80px -30px rgba(20, 40, 20, 0.45);
+}
+@media (max-width: 760px) { :root { --margem: 6px; --r-card: 22px; --t-hero: clamp(33px, 9.6vw, 46px); --t-titulo: clamp(30px, 8.3vw, 40px); } }

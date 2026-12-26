@@ -1,0 +1,25 @@
+.nav { position: fixed; z-index: 50; top: var(--margem); left: var(--margem); right: var(--margem); display: flex; align-items: center; height: 88px; padding: 0 calc(var(--lado) - 8px); border-radius: 22px; transition: transform 0.7s var(--ease), background-color 0.5s var(--ease), height 0.6s var(--ease), backdrop-filter 0.5s; }
+.nav.is-solta { height: 64px; background: rgba(246, 246, 242, 0.76); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); }
+.nav.is-fora { transform: translateY(calc(-100% - 12px)); }
+.nav__marca { display: grid; place-items: center; width: 44px; height: 44px; margin-right: 46px; }
+.nav__marca svg { width: 38px; height: 38px; overflow: visible; }
+.nav__marca path { transform-origin: 15px 29px; transition: transform 0.8s var(--ease); }
+.nav__links { display: flex; }
+.nav__links a { position: relative; padding: 8px 19px; font-size: 15px; font-weight: 450; }
+.nav__links a::before { content: ''; position: absolute; z-index: -1; inset: 0; border-radius: var(--r-pilula); background: rgba(255, 255, 255, 0.55); transform: scaleX(0.4); opacity: 0; transition: transform 0.5s var(--ease), opacity 0.3s var(--ease); }
+.nav__acoes { display: flex; gap: 8px; margin-left: auto; }
+.nav .btn { height: 44px; padding: 0 20px; font-size: 15px; }
+.nav__menu { display: none; position: relative; width: 44px; height: 44px; border-radius: 50%; background: #fff; }
+.nav__menu i { position: absolute; left: 14px; right: 14px; height: 1.7px; border-radius: 2px; background: var(--tinta); transition: transform 0.5s var(--ease); }
+.nav__menu i:first-child { top: 18.5px; } .nav__menu i:last-child { top: 24.5px; }
+.nav__menu[aria-expanded='true'] i:first-child { transform: translateY(3px) rotate(45deg); } .nav__menu[aria-expanded='true'] i:last-child { transform: translateY(-3px) rotate(-45deg); }
+@media (hover: hover) {
+  :where(html:not(.is-scrolling)) .nav__links a:hover::before { transform: none; opacity: 1; }
+  :where(html:not(.is-scrolling)) .nav__marca:hover .h1 { transform: rotate(-9deg); } :where(html:not(.is-scrolling)) .nav__marca:hover .h2 { transform: rotate(7deg); }
+}
+.menu { position: fixed; z-index: 45; inset: 0; display: flex; flex-direction: column; justify-content: space-between; padding: 104px 22px 26px; background: var(--papel); transform: translateY(-102%); visibility: hidden; transition: transform 0.8s var(--ease-io), visibility 0s 0.8s; }
+.menu.is-aberto { transform: none; visibility: visible; transition: transform 0.8s var(--ease-io); }
+.menu nav a { display: block; padding: 5px 0; font: 400 44px/1.12 var(--serifa); font-variation-settings: 'opsz' 72; letter-spacing: -0.035em; }
+.menu__pie { display: grid; gap: 8px; }
+@media (max-width: 1020px) { .nav__links { display: none; } .nav__menu { display: block; } }
+@media (max-width: 760px) { .nav { height: 64px; padding: 0 12px; } .nav.is-solta { height: 60px; } .nav__entrar { display: none; } .nav__marca { margin: 0; } }

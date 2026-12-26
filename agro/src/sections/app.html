@@ -1,0 +1,146 @@
+<!-- el panel en HTML de verdad (datos de demostración del Fundo Los Aromos).
+     El HTML trae el estado final; motion/painel.js vuelve al estado de antes y anima la cosecha que entra y el cuartel que cumple su carencia.
+     El gráfico también se monta allí. -->
+<div class="app" data-app>
+  <aside class="app__lado">
+    <div class="app__marca">
+      <svg class="marca" aria-hidden="true"><use href="#marca" /></svg>
+      <span>{{nombre}}</span>
+    </div>
+    <nav class="app__menu" aria-label="Menú del panel">
+      <a class="is-ativo" href="#topo" aria-current="page"><svg class="ico" aria-hidden="true"><use href="#i-inicio" /></svg>Inicio</a>
+      <a href="./sistema.html#/cuarteles"><svg class="ico" aria-hidden="true"><use href="#i-cuartel" /></svg>Cuarteles</a>
+      <a href="./sistema.html#/labores"><svg class="ico" aria-hidden="true"><use href="#i-labor" /></svg>Labores</a>
+      <a href="./sistema.html#/cosecha"><svg class="ico" aria-hidden="true"><use href="#i-cosecha" /></svg>Cosecha</a>
+      <a href="./sistema.html#/resultados"><svg class="ico" aria-hidden="true"><use href="#i-relatorios" /></svg>Resultados</a>
+    </nav>
+    <div class="app__banco">
+      <span class="app__banco-ico"><svg class="ico" aria-hidden="true"><use href="#i-hoja" /></svg><i class="pulso"></i></span>
+      <span class="app__banco-txt"><b>Temporada 2026-27</b><span>6 cuarteles · 18,1 ha</span></span>
+    </div>
+  </aside>
+
+  <div class="app__main">
+    <header class="app__topo">
+      <button class="app__empresa" type="button">
+        <span class="app__empresa-ini" aria-hidden="true">LA</span>Fundo Los Aromos
+        <svg class="ico" aria-hidden="true"><use href="#i-abre" /></svg>
+      </button>
+      <span class="app__busca"><svg class="ico" aria-hidden="true"><use href="#i-busca" /></svg>Buscar cuarteles, lotes y clientes<kbd>⌘K</kbd></span>
+      <span class="app__periodo">
+        <button type="button" aria-label="Mes anterior"><svg class="ico" aria-hidden="true"><use href="#i-esq" /></svg></button>
+        <span>diciembre</span>
+        <button type="button" aria-label="Mes siguiente"><svg class="ico" aria-hidden="true"><use href="#i-dir" /></svg></button>
+      </span>
+      <button class="app__sino" type="button" aria-label="Avisos"><svg class="ico" aria-hidden="true"><use href="#i-sino" /></svg><i data-sino></i></button>
+      <span class="app__avatar" aria-hidden="true">AM</span>
+    </header>
+
+    <div class="app__corpo">
+      <div class="app__titulo">
+        <h2>Cosecha y despacho</h2>
+        <div class="seg" role="tablist" aria-label="Período del gráfico" data-seg>
+          <i class="seg__fundo" aria-hidden="true"></i>
+          <button type="button" role="tab" aria-selected="true" data-periodo="30">30 días</button>
+          <button type="button" role="tab" aria-selected="false" data-periodo="90">Trimestre</button>
+          <button type="button" role="tab" aria-selected="false" data-periodo="12">12 meses</button>
+        </div>
+      </div>
+
+      <div class="app__metricas">
+        <div class="metrica metrica--saldo">
+          <span class="metrica__ico" aria-hidden="true"><svg class="ico"><use href="#i-cosecha" /></svg></span>
+          <span class="metrica__txt">
+            <span class="metrica__rot">Cosecha del mes</span>
+            <b class="metrica__val num" data-valor="saldo">66.450 kg</b>
+          </span>
+          <span class="metrica__nota num" data-nota="saldo"><em>+ 3.480</em> hoy</span>
+        </div>
+        <div class="metrica metrica--receber">
+          <span class="metrica__ico" aria-hidden="true"><svg class="ico"><use href="#i-bodega" /></svg></span>
+          <span class="metrica__txt">
+            <span class="metrica__rot">En bodega</span>
+            <b class="metrica__val num" data-valor="receber">4.150 kg</b>
+          </span>
+          <span class="metrica__nota num" data-nota="receber">6 lotes</span>
+        </div>
+        <div class="metrica metrica--pagar">
+          <span class="metrica__ico" aria-hidden="true"><svg class="ico"><use href="#i-labor" /></svg></span>
+          <span class="metrica__txt">
+            <span class="metrica__rot">Labores por hacer</span>
+            <b class="metrica__val num" data-valor="pagar">2</b>
+          </span>
+          <span class="metrica__nota num" data-nota="pagar">7 días</span>
+        </div>
+      </div>
+
+      <div class="grafico" data-grafico>
+        <div class="grafico__topo">
+          <span class="grafico__nome">Kilos cosechados y despachados</span>
+          <span class="grafico__leg"><i class="e"></i>Cosecha <i class="s"></i>Despacho <i class="p"></i>Previsto</span>
+        </div>
+        <div class="grafico__area" data-barras role="img" aria-label="Kilos cosechados y despachados por día en diciembre"></div>
+        <div class="grafico__eixo num" data-eixo></div>
+        <div class="grafico__dica num" data-dica aria-hidden="true"></div>
+      </div>
+
+      <div class="app__listas">
+        <section class="lista">
+          <header><h3>Próximas labores</h3><a href="./sistema.html#/labores" class="lista__mais">Ver todas</a></header>
+          <ul>
+            <li class="conta" data-conta-hoje>
+              <span class="conta__ico"><svg class="ico" aria-hidden="true"><use href="#i-labor" /></svg></span>
+              <span class="conta__nome">Lechuga, cuartel 5<small>Fin de carencia</small></span>
+              <span class="conta__data">Hoy</span>
+              <span class="conta__val num">1,2 ha</span>
+              <span class="estado estado--pago" data-estado><i class="estado__check"><svg viewBox="0 0 24 24"><path d="m5.5 12.5 4.2 4.2 8.8-9.2" pathLength="1" /></svg></i><span data-estado-txt>Liberado</span></span>
+            </li>
+            <li class="conta">
+              <span class="conta__ico"><svg class="ico" aria-hidden="true"><use href="#i-labor" /></svg></span>
+              <span class="conta__nome">Riego pimentón, cuartel 2<small>4 horas</small></span>
+              <span class="conta__data">25 dic</span>
+              <span class="conta__val num">2,4 ha</span>
+              <span class="estado" data-estado-aluguel>Programado</span>
+            </li>
+            <li class="conta">
+              <span class="conta__ico"><svg class="ico" aria-hidden="true"><use href="#i-hoja" /></svg></span>
+              <span class="conta__nome">Urea maíz, cuartel 4<small>120 kg por hectárea</small></span>
+              <span class="conta__data">27 dic</span>
+              <span class="conta__val num">5,5 ha</span>
+              <span class="estado">Por hacer</span>
+            </li>
+          </ul>
+        </section>
+        <section class="lista">
+          <header><h3>Cosechado hoy</h3><span class="lista__total num" data-recebido>3.480 kg</span></header>
+          <ul data-recebidos>
+            <li class="conta conta--nova" data-pix-linha>
+              <span class="conta__ico conta__ico--verde"><svg class="ico" aria-hidden="true"><use href="#i-cosecha" /></svg></span>
+              <span class="conta__nome">Tomate larga vida<small>Cuartel 3 · C3-1222-01</small></span>
+              <span class="conta__data num">09:42</span>
+              <span class="conta__val conta__val--mais num">1.250 kg</span>
+            </li>
+            <li class="conta">
+              <span class="conta__ico"><svg class="ico" aria-hidden="true"><use href="#i-labor" /></svg></span>
+              <span class="conta__nome">Zapallo italiano<small>Cuartel 1 · C1-1222-01</small></span>
+              <span class="conta__data num">08:15</span>
+              <span class="conta__val conta__val--mais num">860 kg</span>
+            </li>
+            <li class="conta">
+              <span class="conta__ico"><svg class="ico" aria-hidden="true"><use href="#i-cosecha" /></svg></span>
+              <span class="conta__nome">Choclo<small>Cuartel 4 · C4-1222-01</small></span>
+              <span class="conta__data num">07:30</span>
+              <span class="conta__val conta__val--mais num">1.370 kg</span>
+            </li>
+          </ul>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <div class="aviso" data-aviso role="status" aria-live="polite">
+    <span class="aviso__ico"><svg class="ico" aria-hidden="true"><use href="#i-cosecha" /></svg></span>
+    <span class="aviso__txt"><b>Cosecha ingresada</b><span>Tomate, cuartel 3 · ahora</span></span>
+    <span class="aviso__val num">+ 1.250 kg</span>
+  </div>
+</div>

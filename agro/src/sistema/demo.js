@@ -1,0 +1,71 @@
+// Datos de ejemplo: una temporada de 90 días, siempre relativa a hoy. Se arma con las mismas reglas del sistema,
+// así que nunca hay una cosecha en carencia ni una venta sin lote. El azar tiene semilla fija: sale igual cada vez.
+import * as N from './nucleo.js';
+
+export function demo() {
+  let s = 20261222;
+  const r = () => { s = (s * 1664525 + 1013904223) % 4294967296; return s / 4294967296; };
+  const azar = (a, b) => a + r() * (b - a), uno = l => l[Math.floor(r() * l.length)];
+  const intenta = f => { try { return f(); } catch (e) { if (!(e instanceof N.ErrorCampo)) throw e; return null; } };
+  const hoy = N.hoy(), d = n => N.suma(hoy, n), db = N.vacia();
+  db.demo = true;
+  db.ajustes = { fundo: 'Fundo Los Aromos', responsable: 'Ana Muñoz', inicio: d(-95), avisoDias: 3 };
+
+  const [c1, c2, c3, c4, c5, c6] = [
+    ['El Bajo', 'Zapallo italiano', 'Negro', 1.8, -94], ['La Noria', 'Pimentón', 'California', 2.4, -92], ['Los Aromos', 'Tomate', 'Larga vida', 3.2, -95],
+    ['Camino Real', 'Choclo', 'Choclero', 5.5, -90], ['La Acequia', 'Lechuga', 'Costina', 1.2, -60], ['El Peumo', 'Papa', 'Asterix', 4, -45],
+  ].map(([nombre, cultivo, variedad, ha, x]) => N.guardarCuartel(db, { nombre, cultivo, variedad, ha, siembra: d(x) }).id);
+
+  const ins = (nombre, tipo, unidad, costo, min, carencia = 0, reingreso = 0) => { const i = N.guardarInsumo(db, { nombre, tipo, unidad, min, carencia, reingreso }); i.costo = costo; i.stock = 1e5; return i.id; };
+  // Productos con nombre genérico y plazos de ejemplo: los reales salen de la etiqueta de cada producto.
+  const urea = ins('Urea granulada', 'Fertilizante', 'kg', 640, 400), npk = ins('Mezcla NPK', 'Fertilizante', 'kg', 890, 300), calcio = ins('Nitrato de calcio', 'Fertilizante', 'kg', 980, 150);
+  const fung = ins('Fungicida cobre', 'Fitosanitario', 'kg', 11800, 8, 7, 24), insec = ins('Insecticida orgánico', 'Fitosanitario', 'L', 24500, 5, 3, 12), herb = ins('Herbicida selectivo', 'Fitosanitario', 'L', 15900, 6, 14, 24);
+  const diesel = ins('Petróleo diésel', 'Combustible', 'L', 1080, 200), cajas = ins('Caja plástica 10 kg', 'Envase', 'un', 950, 150);
+
+  const clientes = [['Feria Los Boldos', 'Feria'], ['Verdulería Don Tito', 'Verdulería'], ['Mercado San Isidro', 'Mayorista'], ['Restaurante La Higuera', 'Restaurante'], ['Minimarket Pucará', 'Minimarket'], ['Distribuidora Quillay', 'Mayorista']].map(([nombre, tipo]) => N.guardarCliente(db, { nombre, tipo }).id);
+  const gente = [['Rosa Catalán', 'Capataz', 38000], ['Luis Huenchul', 'Tractorista', 36000], ['Marta Olivares', 'Cosecha', 32000], ['Pedro Soto', 'Riego', 32000], ['Yolanda Reyes', 'Cosecha', 32000]].map(([nombre, rol, valorDia]) => N.guardarPersona(db, { nombre, rol, valorDia }).id);
+
+  const labor = (dia, cuartel, tipo, x = {}) => intenta(() => N.crearLabor(db, { fecha: d(dia), cuartel, tipo, estado: dia > 0 ? 'programada' : 'hecha', resp: tipo === 'Riego' ? 'Pedro Soto' : 'Luis Huenchul', ...x }));
+  const ha = { [c1]: 1.8, [c2]: 2.4, [c3]: 3.2, [c4]: 5.5, [c5]: 1.2, [c6]: 4 };
+  const desde = { [c1]: -94, [c2]: -92, [c3]: -95, [c4]: -90, [c5]: -60, [c6]: -45 };
+  for (const c of [c1, c2, c3, c4, c5, c6]) {
+    labor(desde[c], c, 'Siembra', { insumo: npk, cantidad: Math.round(ha[c] * 90), costoMaq: Math.round(ha[c] * 45000) });
+    for (let k = desde[c] + 6 + (c % 4); k <= 0; k += 7) labor(k, c, 'Riego', { costoMaq: Math.round(ha[c] * 6500) });
+    for (let k = desde[c] + 24; k <= -3; k += 30) labor(k, c, 'Fertilización', { insumo: c === c2 || c === c3 ? calcio : urea, cantidad: Math.round(ha[c] * 60), costoMaq: 28000 });
+    labor(desde[c] + 16, c, 'Desmalezado', { costoMaq: Math.round(ha[c] * 18000), insumo: diesel, cantidad: Math.round(ha[c] * 9) });
+  }
+  labor(-52, c3, 'Aplicación', { insumo: fung, cantidad: 6.4 }); labor(-18, c3, 'Aplicación', { insumo: fung, cantidad: 6.4, nota: 'Preventivo, sin viento' });
+  labor(-41, c2, 'Aplicación', { insumo: insec, cantidad: 2.4 }); labor(-4, c2, 'Aplicación', { insumo: fung, cantidad: 4.8, nota: 'Manchas en hoja, sector norte' });
+  labor(-55, c1, 'Aplicación', { insumo: insec, cantidad: 1.8 }); labor(-7, c5, 'Aplicación', { insumo: fung, cantidad: 2.4 }); labor(-3, c6, 'Aplicación', { insumo: herb, cantidad: 6 });
+  labor(1, c2, 'Riego', { nota: '4 horas' }); labor(2, c4, 'Fertilización', { insumo: urea, cantidad: 330, costoMaq: 42000, nota: 'Cobertura' });
+  labor(4, c3, 'Aplicación', { insumo: insec, cantidad: 3.2 }); labor(6, c6, 'Maquinaria', { costoMaq: 60000, nota: 'Aporca' });
+
+  const cosechas = [[c1, -88, 2, 260, 430], [c5, -84, 3, 190, 330], [c3, -64, 2, 520, 1080], [c2, -56, 3, 340, 660], [c4, -30, 2, 900, 1700]];
+  const precio = { 'Zapallo italiano': 520, Lechuga: 780, Tomate: 690, 'Pimentón': 940, Choclo: 420 };
+  for (let k = -88; k <= 0; k++) {
+    const dom = new Date(`${d(k)}T12:00`).getDay() === 0;
+    if (!dom || k === 0) for (const [c, ini, cada, a, b] of cosechas) if (k >= ini && ((k - ini) % cada === 0 || (k === 0 && c !== c2))) {
+      const h = intenta(() => N.cosechar(db, { cuartel: c, fecha: d(k), kg: Math.round(azar(a, b) * (0.75 + 0.35 * Math.min(1, (k - ini) / 35)) / 10) * 10 }));
+      if (h) h.hora = 1;
+    }
+    if (!dom) for (const st of N.stockCultivos(db)) {
+      if (st.kg < 200 || r() < 0.35) continue;
+      const kg = Math.round((st.kg * azar(0.55, 0.95)) / 10) * 10, p = Math.round((precio[st.cultivo] * azar(0.9, 1.1)) / 10) * 10, credito = r() < 0.38;
+      N.vender(db, { cliente: uno(clientes), cultivo: st.cultivo, kg, precio: p, fecha: d(k), pago: credito ? 0 : '', metodo: uno(N.METODOS.slice(0, 3)), entrega: k < 0 ? 'entregado' : 'pendiente' });
+    }
+    if (k % 6 === 0) for (const e of N.deudas(db, d(k))) if (e.dias > 18 && r() < 0.8) N.abonar(db, e.cliente.id, e.ventas > 2 ? Math.round(e.monto * 0.7) : e.monto, 'Transferencia', d(k));
+    if (!dom) for (const p of gente) {
+      if (r() < 0.14) continue;
+      const activos = [c1, c2, c3, c4, c5, c6].filter(c => desde[c] <= k), trato = r() < 0.18;
+      N.anotarJornada(db, { fecha: d(k), persona: p, cuartel: uno(activos), modo: trato ? 'trato' : 'día', cant: trato ? Math.round(azar(60, 105)) : 1, valor: trato ? 420 : N.busca(db, 'personas', p).valorDia, pagada: k < -6 });
+    }
+  }
+  db.cosechas.forEach(h => delete h.hora);
+  const g = (dia, categoria, detalle, monto, x = {}) => N.guardarGasto(db, { fecha: d(dia), categoria, detalle, monto, ...x });
+  for (const k of [-80, -50, -20]) { g(k, 'Arriendo', 'Arriendo de tierra', 1450000); g(k + 6, 'Energía y riego', 'Electricidad del pozo', Math.round(azar(380, 520)) * 1000); g(k + 9, 'Fletes', 'Flete a mayoristas', Math.round(azar(240, 390)) * 1000); }
+  g(-33, 'Mantención', 'Correa y filtros del tractor', 286000); g(-61, 'Servicios', 'Análisis de suelo', 145000, { cuartel: c3 });
+  g(-8, 'Mantención', 'Bomba de riego', 418000, { estado: 'por pagar', vence: d(2), cuartel: c2 }); g(-5, 'Energía y riego', 'Electricidad del pozo', 463000, { estado: 'por pagar', vence: d(5) }); g(-2, 'Arriendo', 'Arriendo de tierra', 1450000, { estado: 'por pagar', vence: d(12) });
+  const queda = { [urea]: 620, [npk]: 340, [calcio]: 90, [fung]: 14.5, [insec]: 3.6, [herb]: 9, [diesel]: 410, [cajas]: 260 };
+  for (const i of db.insumos) i.stock = queda[i.id];
+  return db;
+}

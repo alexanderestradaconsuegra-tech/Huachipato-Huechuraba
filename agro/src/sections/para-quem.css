@@ -1,0 +1,12 @@
+.gente { padding-top: clamp(100px, 15vh, 170px); } .gente__topo { padding: 0 var(--lado); }
+.gente__fila { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; padding: clamp(36px, 6vh, 66px) var(--lado) 0; }
+.pessoa:nth-child(even) { margin-top: 56px; }
+.com-estilo .pessoa { opacity: 0; transition: opacity 1.1s var(--ease) calc(var(--orden) * 0.08s); } .com-estilo .pessoa.is-in { opacity: 1; }
+.pessoa__foto { position: relative; display: block; width: 100%; aspect-ratio: 3 / 4; border-radius: 18px !important; overflow: hidden; background: #cdd6c3; text-align: left; } .pessoa__foto img { width: 100%; height: 100%; object-fit: cover; transition: transform 1.1s var(--ease); }
+.pessoa__frase { position: absolute; left: 8px; right: 8px; bottom: 8px; padding: 13px 14px; border-radius: 13px; background: rgba(255, 255, 255, 0.8); -webkit-backdrop-filter: var(--vidro-blur); backdrop-filter: var(--vidro-blur); font-size: 14px; line-height: 1.35; transform: translateY(calc(100% + 12px)); transition: transform 0.7s var(--ease); }
+.pessoa > b { display: block; margin-top: 13px; font: 400 21px/1.2 var(--serifa); letter-spacing: -0.02em; } .pessoa > span { font-size: 13.5px; color: var(--tinta-2); }
+.pessoa.is-aberta img, .pessoa__foto:focus-visible img { transform: scale(1.06); } .pessoa.is-aberta .pessoa__frase, .pessoa__foto:focus-visible .pessoa__frase { transform: none; }
+@media (hover: hover) { :where(html:not(.is-scrolling)) .pessoa__foto:hover img { transform: scale(1.06); } :where(html:not(.is-scrolling)) .pessoa__foto:hover .pessoa__frase { transform: none; } }
+@supports (animation-timeline: view()) { @media (prefers-reduced-motion: no-preference) and (min-width: 761px) { .pessoa { animation: sube linear both; animation-timeline: view(); } @keyframes sube { from { transform: translateY(var(--sube)); } to { transform: translateY(calc(var(--sube) * -1)); } } } }
+.pregunta { padding: clamp(100px, 17vh, 190px) var(--lado); text-align: center; } .pregunta__txt { font: 400 clamp(27px, 4.1vw, 66px)/1.08 var(--serifa); font-variation-settings: 'opsz' 72; letter-spacing: -0.034em; } .pregunta .lead { margin-top: 22px; }
+@media (max-width: 760px) { .gente__fila { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-left: 14px; padding-inline: 14px; gap: 8px; scrollbar-width: none; } .gente__fila::-webkit-scrollbar { display: none; } .pessoa { flex: 0 0 70%; scroll-snap-align: start; scroll-snap-stop: always; } .pessoa:nth-child(even) { margin-top: 0; } }

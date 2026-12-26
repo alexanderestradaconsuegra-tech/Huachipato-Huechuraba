@@ -1,0 +1,21 @@
+<section class="fecho" id="demo">
+  <div class="fecho__card">
+    <picture class="fecho__foto"><source media="(max-width: 760px)" srcset="/img/fecho-celular.webp" /><img src="/img/fecho.webp" alt="" loading="lazy" width="2400" height="1714" /></picture>
+    <div class="fecho__txt">
+      <h2 class="titulo entra-linhas"><span class="linha"><span>Empieza la próxima siembra</span></span><span class="linha"><span>con las cuentas claras.</span></span></h2>
+      <p class="lead entra"><a href="./sistema.html"><b>Prueba la demo ahora</b></a>, o deja tu correo y la vemos juntos con tus cuarteles.</p>
+      <form class="form entra" data-form novalidate><label class="oculto" for="correo">Tu correo</label><input id="correo" name="correo" type="email" autocomplete="email" placeholder="Tu correo" aria-describedby="form-msg" /><svg class="form__check" viewBox="0 0 24 24" aria-hidden="true"><path d="m5.5 12.5 4.2 4.2 8.8-9.2" pathLength="1" /></svg><button class="btn btn--negro" type="submit"><span data-form-txt>Agendar demo</span> <span class="btn__seta" aria-hidden="true"><svg><use href="#i-seta" /></svg><svg><use href="#i-seta" /></svg></span></button></form>
+      <p class="form__msg" id="form-msg" data-form-msg role="status"></p>
+    </div>
+    <footer class="pe" data-pe>
+      <div class="pe__linha"><span>© 2026 {{nombre}}</span><i></i><span>{{lema}}</span></div>
+      <div class="pe__cols">
+        <div><h3>Producto</h3><a href="./sistema.html#/cuarteles">Cuarteles y siembras</a><a href="./sistema.html#/labores">Labores</a><a href="./sistema.html#/cosecha">Cosecha</a><a href="./sistema.html#/ventas">Ventas</a><a href="./sistema.html#/resultados">Resultados</a></div>
+        <div><h3>{{nombre}}</h3><a href="#modulos">Módulos</a><a href="#cultivos">Cultivos</a><a href="#trazabilidad">Trazabilidad</a><a href="#carencias">Carencias</a></div>
+        <div><h3>Empieza</h3><a href="./sistema.html">Ver la demo</a><a href="#demo">Agendar demostración</a><a href="#topo">Volver arriba</a></div>
+        <p>{{razon}}</p>
+      </div>
+      <div class="pe__nome" data-nome aria-hidden="true"><span>{{nombre}}</span></div>
+    </footer>
+  </div>
+</section>

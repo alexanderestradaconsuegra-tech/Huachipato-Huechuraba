@@ -1,0 +1,43 @@
+<section class="produto" id="producto" aria-label="Producto">
+  <article class="tarjeta tarjeta--oscura" data-cartao data-cobrar style="--orden: 0">
+    <div class="tarjeta__foto"><img src="/img/receber.webp" alt="" loading="lazy" width="1000" height="1389" /></div>
+    <div class="vidro">
+      <header class="w-topo"><span class="w-ico"><svg class="ico" aria-hidden="true"><use href="#i-cosecha" /></svg></span><b>Lote C3-1222-01</b><span class="w-sello"><svg class="ico" aria-hidden="true"><use href="#i-check" /></svg> Ingresado 09:42</span></header>
+      <p class="w-peq">Cuartel 3 · tomate larga vida</p>
+      <p class="w-valor num">1.250 kg</p>
+      <div class="tabs" role="tablist" aria-label="Salida del lote" data-tabs><i aria-hidden="true"></i>
+        <button type="button" role="tab" id="t-desp" aria-controls="p-tab" aria-selected="true" data-tab="qr"><svg class="ico" aria-hidden="true"><use href="#i-pix" /></svg>Despacho</button>
+        <button type="button" role="tab" id="t-etiq" aria-controls="p-tab" aria-selected="false" data-tab="cod" tabindex="-1"><svg class="ico" aria-hidden="true"><use href="#i-boleto" /></svg>Etiqueta</button></div>
+      <div class="w-detalle" id="p-tab" role="tabpanel" aria-labelledby="t-desp"><span class="w-dibujo" data-dibujo="qr" aria-hidden="true"></span><span data-detalle>Copiar código del lote</span><button class="w-copiar" type="button" data-copiar>Copiar</button></div>
+      <p class="w-pie" data-costo role="status"><svg class="ico" aria-hidden="true"><use href="#i-check" /></svg><span>Costo real: $312 por kilo</span></p>
+    </div>
+    <div class="tarjeta__txt"><h3>Cada cosecha con<br />su costo por kilo.</h3><p>Insumos, jornadas y gastos del cuartel, repartidos en los kilos que salieron.</p></div>
+  </article>
+  <article class="tarjeta tarjeta--oscura" data-cartao data-pagar id="labores" style="--orden: 1">
+    <div class="tarjeta__foto"><img src="/img/pagar.webp" alt="" loading="lazy" width="1000" height="1389" /></div>
+    <div class="vidro vidro--claro">
+      <header class="w-topo"><b>Por hacer · 7 días</b><strong class="w-total num">2 labores</strong></header>
+      <ul class="w-lista">
+        <li><span>Lechuga, cuartel 5<small>Carencia cumplida hoy</small></span><b class="estado estado--pago"><svg class="ico" aria-hidden="true"><use href="#i-check" /></svg> Liberado</b></li>
+        <li><span>Riego pimentón, cuartel 2<small>25 dic · 4 horas</small></span><button type="button" class="w-programar" data-programar>Programar</button></li>
+        <li><span>Urea maíz, cuartel 4<small>27 dic · 120 kg/ha</small></span><b class="estado">Cuadrilla</b></li>
+      </ul>
+      <label class="w-aviso"><svg class="ico" aria-hidden="true"><use href="#i-sino" /></svg>Avisar 3 días antes<input type="checkbox" role="switch" checked /><i aria-hidden="true"></i></label>
+    </div>
+    <div class="tarjeta__txt"><h3>Ninguna labor<br />queda en el aire.</h3><p>Lo programado, quién lo hace y qué insumo sale de bodega, a la vista de todos.</p></div>
+  </article>
+  <article class="tarjeta tarjeta--oscura" data-cartao data-prever style="--orden: 2">
+    <div class="tarjeta__foto"><img src="/img/prever.webp" alt="" loading="lazy" width="1000" height="1389" /></div>
+    <div class="vidro vidro--dorado">
+      <p class="w-rot">Margen de la temporada</p>
+      <p class="w-valor num" data-previsto>$18.400.000</p>
+      <p class="w-peq">Ventas menos todo lo gastado en el campo</p>
+      <svg class="curva" viewBox="0 0 400 130" aria-hidden="true"><defs><linearGradient id="g-curva" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".28" /><stop offset="1" stop-color="#fff" stop-opacity="0" /></linearGradient></defs>
+        <path class="curva__area" d="M4 96C40 100 60 112 90 108S140 84 170 82S230 62 282 50V126H4Z" fill="url(#g-curva)" />
+        <path class="curva__hoy" d="M4 96C40 100 60 112 90 108S140 84 170 82S230 62 282 50" pathLength="1" /><path class="curva__prev" d="M282 50C310 43 340 42 360 32S385 24 396 22" pathLength="1" />
+        <g class="curva__punto"><circle cx="282" cy="50" r="11" opacity=".3" /><circle cx="282" cy="50" r="6" /></g></svg>
+      <p class="curva__eje num"><span>sep</span><span>hoy</span><span>mar</span></p>
+    </div>
+    <div class="tarjeta__txt"><h3>Cuánto deja el campo,<br />antes de marzo.</h3><p>El margen se mueve con cada labor y cada venta. Sin esperar el cierre.</p></div>
+  </article>
+</section>

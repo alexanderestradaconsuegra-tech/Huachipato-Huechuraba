@@ -1,0 +1,8 @@
+.manha { display: grid; place-items: center; min-height: clamp(400px, 66svh, 620px); padding: 60px var(--lado); text-align: center; }
+.manha__txt { font: 400 clamp(29px, 5vw, 80px)/1.06 var(--serifa); font-variation-settings: 'opsz' 72; letter-spacing: -0.036em; }
+.manha__txt em { color: var(--verde-700); }
+.sombra { position: fixed; z-index: 0; inset: 0; pointer-events: none; opacity: 0; transition: opacity 1.4s var(--ease); background: url('/img/sombra-folhas.webp') right 20% / min(1300px, 150vw) auto no-repeat; transform-origin: 100% 30%; animation: balanco 9s var(--ease-io) infinite alternate; }
+.sombra.is-on { opacity: 0.13; }
+@keyframes balanco { from { transform: rotate(-1.1deg) translateX(6px); } to { transform: rotate(1.3deg) translateX(-10px); } }
+@media (max-width: 760px) { .manha { min-height: 340px; padding: 40px 14px; } .manha__txt { font-size: clamp(25px, 7.4vw, 34px); } }
+@media (prefers-reduced-motion: reduce) { .sombra { animation: none; } }
