@@ -1,4 +1,4 @@
-# Brota
+# Hectiva
 
 Landing y sistema de gestión agrícola: siembras, labores, carencias, cosecha por lote, ventas, cobranza y margen por parcela.
 Vite sin framework. Proyecto independiente del sitio que vive en la raíz del repositorio.
@@ -61,13 +61,13 @@ Pexels (licencia Pexels). El número es el id de la foto: `https://www.pexels.co
 
     python3 herramientas/fotos.py <carpeta>     # requiere numpy y Pillow
 
-Las de las tarjetas de producto (`tarjeta-maiz`, `tarjeta-cafe`, `tarjeta-cana`) y las de cultivo `cultivo-cafe` y `cultivo-cana` no son de Pexels: se generaron con IA y se recortaron a 1000×1389.
+Las de las tarjetas de producto (`tarjeta-maiz`, `tarjeta-cafe`, `tarjeta-cana`) y las de cultivo `cultivo-cafe`, `cultivo-cana` y `cultivo-arroz` no son de Pexels: se generaron con IA y se recortaron a 1000×1389.
 
 | Uso | Id |
 | --- | --- |
 | Trazabilidad | 732547 |
 | Cierre | 15256032 |
 | Sombra de hojas | 5797992 |
-| Hortalizas, frutales, cereales | 3040700, 574919, 265216 |
+| Hortalizas, frutales | 3040700, 574919 |
 
 Las capas del hero vienen del concepto original.
