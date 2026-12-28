@@ -1,0 +1,11 @@
+.planes { padding: clamp(90px, 13vh, 150px) var(--margem) clamp(70px, 11vh, 130px); }
+.planes header { display: flex; align-items: flex-end; justify-content: space-between; gap: 30px; padding: 0 calc(var(--lado) - var(--margem)); } .planes header .lead { max-width: 390px; }
+.planes__cols { display: grid; grid-template-columns: 1fr 1fr; gap: var(--margem); margin-top: clamp(40px, 6vh, 70px); }
+.plan { display: flex; flex-direction: column; align-items: flex-start; padding: clamp(24px, 2.8vw, 44px); border-radius: var(--r-card); background: var(--papel); } .plan--medida { --atraso: 0.07s; --tinta-2: rgba(255, 255, 255, 0.76); --fio-forte: rgba(255, 255, 255, 0.2); background: var(--verde-900); color: #fff; }
+.plan h3 { font: 400 clamp(28px, 2.6vw, 42px)/1.08 var(--serifa); font-variation-settings: 'opsz' 72; letter-spacing: -0.03em; }
+.plan__lead { margin-top: 12px; font-size: 16px; line-height: 1.5; color: var(--tinta-2); }
+.plan dl { width: 100%; margin: clamp(24px, 4vh, 40px) 0; } .plan dl div { display: grid; grid-template-columns: 138px 1fr; gap: 16px; padding: 14px 0; border-top: 1px solid var(--fio-forte); font-size: 15px; line-height: 1.4; } .plan dt { color: var(--tinta-2); } .plan dd { margin: 0; font-weight: 500; }
+.plan .btn { margin-top: auto; }
+.plan .btn--blanco { color: #111511; }
+@media (max-width: 900px) { .planes__cols { grid-template-columns: 1fr; } }
+@media (max-width: 760px) { .planes header { flex-direction: column; align-items: flex-start; gap: 18px; } .plan dl div { grid-template-columns: 1fr; gap: 3px; } }

@@ -13,6 +13,7 @@ import './sections/modulos.css';
 import './sections/para-quem.css';
 import './sections/banco.css';
 import './sections/seguranca.css';
+import './sections/planes.css';
 import './sections/fecho.css';
 import './estilo.js';
 import { reduzido } from './motion/rolagem.js';
