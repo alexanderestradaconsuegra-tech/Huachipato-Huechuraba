@@ -25,15 +25,17 @@ function situacion(db, c) {
   if (!c.cultivo) return estado('En descanso');
   return db.cosechas.some(h => h.cuartel === c.id) ? estado('En cosecha', 'bien') : estado('Creciendo', 'azul');
 }
-export function cuarteles(db) {
+export function cuarteles(db, ui, id, rol) {
+  const campo = rol === 'capataz'; // el capataz no recibe ventas ni gastos: mostrarle costos daría números falsos
   if (!db.cuarteles.length) return cab('Parcelas', 'Todo parte por aquí') + `<div class="caja vacio"><p>Agrega tu primera parcela: nombre, hectáreas y qué está sembrado.</p>${nuevo('cuartel', 'Agregar parcela')}</div>`;
   const r = new Map(N.resultado(db).filas.map(f => [f.cuartel.id, f])), filas = [];
   for (let i = 0; i < db.cuarteles.length; i += 3) filas.push(db.cuarteles.slice(i, i + 3));
   return cab('Parcelas', 'El ancho de cada paño sigue su superficie dentro de la fila', nuevo('cuartel', 'Agregar parcela')) +
     `<div class="plano">${filas.map(f => `<div class="plano__fila">${f.map((c, i) => `<a class="pano" href="#/cuartel/${c.id}" style="flex-grow:${c.ha};--c:${color(c)};--g:${[4, -8, 90, 12, 84, -5][(c.id + i) % 6]}deg"><span class="pano__cod">${c.cod}</span><b>${esc(c.nombre)}</b><span>${esc(c.cultivo || 'Sin cultivo')} · ${dec(c.ha)} ha</span>${situacion(db, c)}</a>`).join('')}</div>`).join('')}</div>` +
-    tabla([['Parcela'], ['Cultivo'], ['Siembra'], ['Cosechado', 'der'], ['Kilos por ha', 'der'], ['Costo', 'der'], ['Costo por kilo', 'der']], db.cuarteles.map(c => { const f = r.get(c.id); return [`<a class="fuerte" href="#/cuartel/${c.id}">${esc(c.nombre)}</a>`, esc([c.cultivo, c.variedad].filter(Boolean).join(', ') || 'Sin cultivo'), c.siembra ? `${fecha(c.siembra)} <small>${plural(N.entre(c.siembra, N.hoy()), 'día', 'días')}</small>` : '', f.kg ? kg(f.kg) : '', f.kg ? ent(f.kg / c.ha) : '', plataR(f.costo), f.kg ? plataR(f.costoKg) : '']; }), '');
+    tabla([['Parcela'], ['Cultivo'], ['Siembra'], ['Cosechado', 'der'], ['Kilos por ha', 'der'], ...(campo ? [] : [['Costo', 'der'], ['Costo por kilo', 'der']])], db.cuarteles.map(c => { const f = r.get(c.id); return [`<a class="fuerte" href="#/cuartel/${c.id}">${esc(c.nombre)}</a>`, esc([c.cultivo, c.variedad].filter(Boolean).join(', ') || 'Sin cultivo'), c.siembra ? `${fecha(c.siembra)} <small>${plural(N.entre(c.siembra, N.hoy()), 'día', 'días')}</small>` : '', f.kg ? kg(f.kg) : '', f.kg ? ent(f.kg / c.ha) : '', ...(campo ? [] : [plataR(f.costo), f.kg ? plataR(f.costoKg) : ''])]; }), '');
 }
-export function cuartelUno(db, ui, id) {
+export function cuartelUno(db, ui, id, rol) {
+  const campo = rol === 'capataz';
   const c = N.busca(db, 'cuarteles', id);
   if (!c) return cab('Parcela no encontrada', 'Puede que se haya borrado') + `<a class="b" href="#/cuarteles">Volver a parcelas</a>`;
   const f = N.resultado(db).filas.find(x => x.cuartel === c), k = N.carencia(db, c.id);
@@ -42,8 +44,8 @@ export function cuartelUno(db, ui, id) {
   const { filas, mas } = tope(hechos, ui, 'cuartel');
   return `<a class="volver" href="#/cuarteles">${ico('esq')}Parcelas</a>` + cab(esc(c.nombre), `${c.cod} · ${esc([c.cultivo, c.variedad].filter(Boolean).join(', ') || 'Sin cultivo')} · ${dec(c.ha)} ha`, bt('form', 'Editar', { v: 'cuartel', id: c.id }) + `<button type="button" class="b b--negro" data-ac="form" data-v="labor" data-pre="${c.id}">${ico('mas')}Anotar labor</button>`) +
     (k?.activa ? `<p class="franja franja--ojo">${ico('hoja')}<span><b>No cosechar hasta el ${fecha(k.libre)}.</b> ${esc(k.insumo)} aplicado el ${fecha(k.desde)}, carencia de ${plural(k.dias, 'día', 'días')}.</span></p>` : '') +
-    cifras([['Cosechado', kg(f.kg), `${ent(f.kg / c.ha)} kg por ha`], ['Ventas', plataR(f.ingresos), `${kg(f.vendidos)} vendidos`], ['Costo', plataR(f.costo), f.kg ? `${plataR(f.costoKg)} por kilo` : 'Sin cosecha aún'], ['Margen', plataR(f.margen), `${plataR(f.margenHa)} por ha`]]) +
-    `<div class="caja"><h2>De qué se compone el costo</h2>${apiladas([f], plataR)}</div>
+    cifras([['Cosechado', kg(f.kg), `${ent(f.kg / c.ha)} kg por ha`], ...(campo ? [] : [['Ventas', plataR(f.ingresos), `${kg(f.vendidos)} vendidos`], ['Costo', plataR(f.costo), f.kg ? `${plataR(f.costoKg)} por kilo` : 'Sin cosecha aún'], ['Margen', plataR(f.margen), `${plataR(f.margenHa)} por ha`]])]) +
+    `${campo ? '' : `<div class="caja"><h2>De qué se compone el costo</h2>${apiladas([f], plataR)}</div>`}
     <div class="caja"><h2>Historia de la parcela</h2>${filas.length ? `<ol class="historia">${filas.map(h => `<li><span class="historia__i">${ico(h.i)}</span><time datetime="${h.f}">${fecha(h.f)}</time><span><b>${esc(h.t)}</b><small>${esc(h.s)}</small></span><span class="num">${h.v}</span></li>`).join('')}</ol>${mas}` : '<p class="nada">Todavía no hay nada anotado.</p>'}</div>`;
 }
 export function labores(db, ui) {
@@ -132,9 +134,10 @@ export function trazabilidad(db, ui, cod) {
     <li><span class="cadena__i">${ico('hoja')}</span><div><h3>Aplicaciones antes de cosechar</h3>${t.aplicaciones.length ? `<ul>${t.aplicaciones.map(l => `<li><b>${esc(N.busca(db, 'insumos', l.insumo)?.nombre)}</b><span>${fechaLarga(l.fecha)}</span><small>Carencia de ${plural(l.carencia, 'día', 'días')}, cumplida el ${fecha(N.suma(l.fecha, l.carencia))}</small></li>`).join('')}</ul>` : '<p>Ninguna registrada.</p>'}</div></li>
     <li><span class="cadena__i">${ico('cuartel')}</span><div><h3>Origen</h3><p><a class="fuerte" href="#/cuartel/${c?.id}">${esc(c?.nombre)}</a>, ${esc(db.ajustes.fundo)}. ${esc(c?.variedad || c?.cultivo)}, ${dec(c?.ha || 0)} ha.</p><p>${plural(t.labores.length, 'labor registrada', 'labores registradas')} hasta la cosecha.</p></div></li></ol></div>`;
 }
-export function ajustes(db) {
+export function ajustes(db, ui, id, rol) {
   const a = db.ajustes;
+  if (rol === 'capataz') return cab('Ajustes', 'Los datos de la finca los cambia el dueño o un administrador') + `<div class="caja"><h2>${esc(a.fundo)}</h2><p class="texto">${PAISES[a.pais].nombre}, ${MONEDAS[a.moneda].nombre.toLowerCase()}. Responsable: ${esc(a.responsable) || 'sin indicar'}.</p></div>`;
   return cab('Ajustes', 'Datos del campo y respaldo') + `<form class="caja ajustes" data-ajustes><h2>Datos del campo</h2><label>Nombre<input name="fundo" value="${esc(a.fundo)}" required maxlength="60" /></label><label>País<select name="pais">${Object.entries(PAISES).map(([k, p]) => `<option value="${k}" ${k === a.pais ? 'selected' : ''}>${p.nombre}</option>`).join('')}</select></label><label>Moneda<select name="moneda">${Object.entries(MONEDAS).map(([k, m]) => `<option value="${k}" ${k === a.moneda ? 'selected' : ''}>${m.nombre} (${k})</option>`).join('')}</select></label><label>Responsable<input name="responsable" value="${esc(a.responsable)}" maxlength="60" /></label><label>Inicio de temporada<input name="inicio" type="date" value="${a.inicio}" required /></label><label>Avisar con cuántos días de anticipación<input name="avisoDias" type="number" min="0" max="30" value="${a.avisoDias}" required /></label><button class="b b--negro">Guardar</button></form>
-    <div class="caja"><h2>Tus datos</h2><p class="texto">Por ahora todo queda guardado en este navegador. Descarga un respaldo antes de cambiar de equipo o borrar el historial.</p><div class="fila">${bt('respaldo', 'Descargar respaldo')}<label class="b">Cargar respaldo<input type="file" accept="application/json,.json" data-carga class="oculto" /></label></div></div>
-    <div class="caja"><h2>Empezar de nuevo</h2><p class="texto">Vacía el sistema para anotar tu propio campo, o vuelve a los datos de ejemplo.</p><div class="fila">${bt('vacia', 'Vaciar y usar mis datos')}${bt('demo', 'Cargar datos de ejemplo')}</div></div>`;
+    <div class="caja"><h2>Tus datos</h2><p class="texto">${rol ? 'Se guardan en el servidor y en este equipo. Puedes descargar una copia cuando quieras.' : 'Por ahora todo queda guardado en este navegador. Descarga un respaldo antes de cambiar de equipo o borrar el historial.'}</p><div class="fila">${bt('respaldo', 'Descargar respaldo')}${rol ? '' : '<label class="b">Cargar respaldo<input type="file" accept="application/json,.json" data-carga class="oculto" /></label>'}</div></div>
+    ${rol ? '' : `<div class="caja"><h2>Empezar de nuevo</h2><p class="texto">Vacía el sistema para anotar tu propio campo, o vuelve a los datos de ejemplo.</p><div class="fila">${bt('vacia', 'Vaciar y usar mis datos')}${bt('demo', 'Cargar datos de ejemplo')}</div></div>`}`;
 }

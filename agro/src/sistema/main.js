@@ -13,30 +13,45 @@ import { inicio, orden, ORDEN, TARJETAS } from './panel.js';
 import { FORMS, pinta } from './formularios.js';
 import { activaGraficos } from './graficos.js';
 import { MONEDAS, PAISES } from './pais.js';
+import { creaNube, hayNube } from './nube.js';
+import { ESTADO, ROL, cuenta } from './cuenta.js';
+import { cambios, puedeEscribir, aFilas } from './fusion.js';
 import { separador, usaPais, plata, esc, fecha, fechaLarga, ico, kg } from './util.js';
 
 // ---------- datos: este navegador ----------
 const CLAVE = 'campo:v1', raiz = document.getElementById('sistema');
 const sirve = d => N.alDia(d) && d.v === 1 && Object.entries(N.vacia()).every(([k, v]) => k === 'panel' || (Array.isArray(v) ? Array.isArray(d[k]) : typeof d[k] === typeof v));
 function lee() { try { const d = JSON.parse(localStorage.getItem(CLAVE)); return sirve(d) ? d : null; } catch { return null; } }
-function guarda() { try { localStorage.setItem(CLAVE, JSON.stringify(db)); return true; } catch { tostada('No se pudo guardar: este navegador bloquea el guardado o no tiene espacio.', true); return false; } }
-let db = lee();
+function guarda() { try { if (nube.activa) nube.guarda(); else localStorage.setItem(CLAVE, JSON.stringify(db)); return true; } catch { tostada('No se pudo guardar: este navegador bloquea el guardado o no tiene espacio.', true); return false; } }
+let db = lee(), local = db; // local: lo de este navegador sin cuenta; con cuenta, db es la copia de la finca
+const nube = creaNube({
+  lee: () => db,
+  pon: x => { if (x) db = x; else { local = lee() || ejemplo('XX'); db = local; guarda(); } ui.borrador = null; ui.filtro = {}; },
+  dibuja: () => dibujaSiPuede(),
+  avisa: (t, mal) => tostada(t, mal),
+  local: () => (local && !local.demo ? local : null),
+  sueltaLocal: () => { localStorage.removeItem(CLAVE); local = null; },
+});
 // los datos de ejemplo viven en fechas relativas a hoy: si nadie los tocó, se rehacen cada día
 const ejemplo = (pais, moneda) => { const panel = db?.panel || null, n = demo(pais, moneda); n.panel = panel; n.hecha = N.hoy(); n.version = 2; return n; };
 // sistema.html?pais=MX abre el ejemplo en la moneda de ese país (para mandar a un contacto); nunca pisa datos propios ni un ejemplo ya tocado
 const pedido = new URLSearchParams(location.search).get('pais')?.toUpperCase(), paisUrl = Object.hasOwn(PAISES, pedido || '') ? pedido : null;
-if (!db || (db.demo && !db.tocada && (db.hecha !== N.hoy() || db.version !== 2 || (paisUrl && paisUrl !== db.ajustes.pais)))) db = ejemplo(paisUrl || (db?.version === 2 ? db.ajustes.pais : 'XX'), !paisUrl && db?.version === 2 ? db.ajustes.moneda : undefined);
+const deNube = nube.abreCopia();
+if (deNube) db = deNube;
+else if (!db || (db.demo && !db.tocada && (db.hecha !== N.hoy() || db.version !== 2 || (paisUrl && paisUrl !== db.ajustes.pais)))) db = ejemplo(paisUrl || (db?.version === 2 ? db.ajustes.pais : 'XX'), !paisUrl && db?.version === 2 ? db.ajustes.moneda : undefined);
 
+if (!deNube) local = db;
 const ui = { dias: 30, borrador: null, nueva: '', filtro: {}, ver: {} };
 const MENU = [['', [['inicio', 'Inicio', 'inicio']]], ['Campo', [['cuarteles', 'Parcelas', 'cuartel'], ['labores', 'Labores', 'labor'], ['carencias', 'Carencias', 'hoja'], ['cosecha', 'Cosecha', 'cosecha']]], ['Recursos', [['bodega', 'Bodega', 'bodega'], ['cuadrilla', 'Cuadrilla', 'gente'], ['asistencia', 'Asistencia', 'reloj']]], ['Ventas', [['ventas', 'Ventas', 'camion'], ['cobranza', 'Cobranza', 'cartao'], ['trazabilidad', 'Trazabilidad', 'elo']]], ['Cuentas', [['gastos', 'Gastos', 'notas'], ['resultados', 'Resultados', 'relatorios']]]];
-const RUTAS = { inicio, cuarteles: V.cuarteles, cuartel: V.cuartelUno, labores: V.labores, carencias: V.carencias, cosecha: V.cosecha, bodega: V.bodega, cuadrilla: V.cuadrilla, asistencia: V.asistencia, marcar: P.marcar, credenciales: P.credenciales, ventas: V.ventas, cobranza: V.cobranza, trazabilidad: V.trazabilidad, gastos: V.gastos, resultados: V.resultados, ajustes: V.ajustes };
-const ruta = () => { const [r, p] = location.hash.replace(/^#\/?/, '').split('/'); let id = ''; try { id = decodeURIComponent(p || ''); } catch { /* dirección mal escrita */ } return { r: Object.hasOwn(RUTAS, r) ? r : 'inicio', id }; };
+const RUTAS = { inicio, cuarteles: V.cuarteles, cuartel: V.cuartelUno, labores: V.labores, carencias: V.carencias, cosecha: V.cosecha, bodega: V.bodega, cuadrilla: V.cuadrilla, asistencia: V.asistencia, marcar: P.marcar, credenciales: P.credenciales, ventas: V.ventas, cobranza: V.cobranza, trazabilidad: V.trazabilidad, gastos: V.gastos, resultados: V.resultados, ajustes: V.ajustes, cuenta: () => cuenta(nube, local && !local.demo ? local : null) };
+const NO_CAPATAZ = ['ventas', 'cobranza', 'trazabilidad', 'gastos', 'resultados', 'credenciales'];
+const ruta = () => { const [r, p] = location.hash.replace(/^#\/?/, '').split('/'); let id = ''; try { id = decodeURIComponent(p || ''); } catch { /* dirección mal escrita */ } return { r: Object.hasOwn(RUTAS, r) && !(nube.rol === 'capataz' && NO_CAPATAZ.includes(r)) && (r !== 'cuenta' || hayNube()) ? r : 'inicio', id }; };
 
 raiz.innerHTML = `<a class="salta" href="#contenido">Ir al contenido</a>
 <header class="barra-s"><button type="button" class="barra-s__menu" data-ac="menu" aria-label="Abrir menú" aria-expanded="false">${ico('menu')}</button><a class="barra-s__marca" href="#/inicio"><svg class="marca" aria-hidden="true"><use href="#marca" /></svg><span>${esc(MARCA.nombre)}</span></a>
   <div class="barra-s__medio" data-medio></div>
-  <button type="button" class="barra-s__av" data-ac="avisos" aria-label="Avisos" aria-expanded="false">${ico('sino')}<i data-cuenta></i></button><a class="barra-s__campo" href="#/ajustes" data-campo></a></header>
-<div class="cuerpo"><nav class="lado" data-lado aria-label="Módulos">${MENU.map(([g, l]) => `${g ? `<h2>${g}</h2>` : ''}${l.map(([r, t, i]) => `<a href="#/${r}" data-r="${r}">${ico(i)}${t}</a>`).join('')}`).join('')}<a class="lado__aj" href="#/ajustes" data-r="ajustes">${ico('ajustes')}Ajustes</a></nav><div class="velo" data-ac="menu"></div>
+  ${hayNube() ? '<a class="barra-s__cuenta" href="#/cuenta" data-cuenta-estado></a>' : ''}<button type="button" class="barra-s__av" data-ac="avisos" aria-label="Avisos" aria-expanded="false">${ico('sino')}<i data-cuenta></i></button><a class="barra-s__campo" href="#/ajustes" data-campo></a></header>
+<div class="cuerpo"><nav class="lado" data-lado aria-label="Módulos">${MENU.map(([g, l]) => `${g ? `<h2>${g}</h2>` : ''}${l.map(([r, t, i]) => `<a href="#/${r}" data-r="${r}">${ico(i)}${t}</a>`).join('')}`).join('')}<div class="lado__pie">${hayNube() ? `<a href="#/cuenta" data-r="cuenta">${ico('gente')}Cuenta</a>` : ''}<a href="#/ajustes" data-r="ajustes">${ico('ajustes')}Ajustes</a></div></nav><div class="velo" data-ac="menu"></div>
   <main id="contenido" tabindex="-1"></main></div>
 <nav class="abajo" aria-label="Accesos rápidos"><a href="#/inicio" data-r="inicio">${ico('inicio')}Inicio</a><a href="#/cuarteles" data-r="cuarteles">${ico('cuartel')}Parcelas</a><button type="button" data-ac="anota">${ico('mas')}<span>Anotar</span></button><a href="#/cosecha" data-r="cosecha">${ico('cosecha')}Cosecha</a><a href="#/ventas" data-r="ventas">${ico('camion')}Ventas</a></nav>
 <dialog class="dlg" aria-labelledby="dlg-t"></dialog><div class="avisos" data-avisos hidden></div><div class="tostadas" role="status" aria-live="polite"></div>`;
@@ -63,22 +78,43 @@ function pintaBarra() {
   $('.barra-s__av').setAttribute('aria-label', `Avisos: ${a.length}`);
   $('[data-campo]').innerHTML = `<span>${esc(db.ajustes.fundo)}</span><b aria-hidden="true">${esc(db.ajustes.fundo.split(/\s+/).map(w => w[0]).slice(-2).join('').toUpperCase())}</b>`;
 }
+/** Llegó algo del servidor: se redibuja sin cortarle la escritura a nadie */
+let espera = 0;
+function dibujaSiPuede() {
+  clearTimeout(espera);
+  const a = document.activeElement, escribe = main.contains(a) && a.matches('input, select, textarea') && (a.closest('[data-lector]') ? a.value : true);
+  if (escribe || ui.borrador || arrastra) { pintaCuenta(); espera = setTimeout(dibujaSiPuede, 1500); return; }
+  const y = scrollY, foco = main.contains(a) && a.dataset.ac ? `[data-ac="${a.dataset.ac}"]${a.dataset.id ? `[data-id="${CSS.escape(a.dataset.id)}"]` : ''}` : '';
+  dibuja(); scrollTo(0, y); if (foco) main.querySelector(foco)?.focus({ preventScroll: true });
+}
+function pintaCuenta() {
+  document.body.classList.toggle('es-capataz', nube.rol === 'capataz');
+  const e = $('[data-cuenta-estado]'); if (!e) return;
+  const [t, tono] = ESTADO[nube.estado] || (nube.activa ? ESTADO.guardando : nube.usuario ? ['Cuenta', ''] : ['Entrar', '']);
+  e.className = `barra-s__cuenta ${tono ? `c-${tono}` : ''}`; e.innerHTML = `${tono ? '<i></i>' : ico('gente')}<span>${t}</span>`; e.setAttribute('aria-label', `Cuenta: ${t}`);
+}
 function dibuja() {
   usaPais(db.ajustes);
   const { r, id } = ruta();
   limpia();
-  main.innerHTML = `${db.demo && r === 'inicio' && !ui.borrador ? `<p class="demo-nota">Estás viendo un campo de ejemplo en ${MONEDAS[db.ajustes.moneda].nombre.toLowerCase()} (${db.ajustes.moneda}). <a href="#/ajustes">Cambiar país o usar mis datos</a></p>` : ''}${RUTAS[r](db, ui, id)}`;
+  main.innerHTML = `${db.demo && r === 'inicio' && !ui.borrador ? `<p class="demo-nota">Estás viendo un campo de ejemplo en ${MONEDAS[db.ajustes.moneda].nombre.toLowerCase()} (${db.ajustes.moneda}). <a href="#/ajustes">Cambiar país o usar mis datos</a></p>` : ''}${RUTAS[r](db, ui, id, nube.rol)}`;
   main.dataset.ruta = r;
   document.querySelectorAll('[data-r]').forEach(a => { const si = a.dataset.r === r || (r === 'cuartel' && a.dataset.r === 'cuarteles') || ((r === 'marcar' || r === 'credenciales') && a.dataset.r === 'asistencia'); if (si) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
   document.title = `${main.querySelector('h1')?.textContent || 'Sistema'} · ${MARCA.nombre}`;
-  pintaBarra();
+  pintaBarra(); pintaCuenta();
+  if (r === 'cuenta' && nube.rol === 'dueno' && !nube.equipo && !pidioEquipo) { pidioEquipo = true; nube.traeEquipo().catch(() => {}); } else if (r !== 'cuenta') { pidioEquipo = false; nube.equipo = null; }
   if (r === 'marcar') { P.muestraCamara(); if (matchMedia('(pointer: fine)').matches && !dlg.open) $('#p-codigo')?.focus({ preventScroll: true }); } else if (P.camaraLista()) P.apagaCamara();
 }
+let pidioEquipo = false;
 const cambia = (txt) => { db.tocada = true; const ok = guarda(); dibuja(); if (ok && txt) tostada(txt); };
 /** ejecuta una regla del núcleo; si falla, la base queda como estaba */
 function intenta(fn, alFallar) {
   const copia = structuredClone(db);
-  try { return { r: fn() }; } catch (e) { db = copia; if (!(e instanceof N.ErrorCampo)) { console.error(e); alFallar('Algo no salió bien. No se guardó nada.'); } else alFallar(e.message); return null; }
+  try {
+    const r = fn();
+    if (nube.rol === 'capataz' && cambios(aFilas(copia), db).some(f => !puedeEscribir('capataz', f.c))) throw new N.ErrorCampo('Eso lo hace el dueño o un administrador.');
+    return { r };
+  } catch (e) { db = copia; if (!(e instanceof N.ErrorCampo)) { console.error(e); alFallar('Algo no salió bien. No se guardó nada.'); } else alFallar(e.message); return null; }
 }
 
 let anterior = location.hash;
@@ -96,7 +132,7 @@ addEventListener('hashchange', () => {
   if (ruta().r !== 'marcar') main.focus({ preventScroll: true });
 });
 addEventListener('beforeunload', e => { if (sucio()) e.preventDefault(); });
-addEventListener('storage', e => { if (e.key === CLAVE && !ui.borrador && !dlg.open) { db = lee() || db; dibuja(); } });
+addEventListener('storage', e => { if (e.key === CLAVE && !nube.activa && !ui.borrador && !dlg.open) { db = lee() || db; dibuja(); } });
 
 const cierraMenu = () => { document.body.classList.remove('con-menu'); $('.barra-s__menu').setAttribute('aria-expanded', 'false'); };
 const cierraAvisos = () => { $('[data-avisos]').hidden = true; $('.barra-s__av').setAttribute('aria-expanded', 'false'); };
@@ -197,6 +233,13 @@ const AC = {
   cobra: b => { const x = N.deudas(db).find(e => e.cliente.id === Number(b.dataset.id)); whatsapp(x.cliente.tel || '', `Hola ${x.cliente.nombre}, te escribimos de ${db.ajustes.fundo}. Tienes un saldo pendiente de ${plata(x.monto)} desde el ${fecha(x.desde)}. ¿Cuándo podemos coordinar el pago?`); },
   csv: b => baja(`${b.dataset.v}-${N.hoy()}.csv`, csv(EXPORTA[b.dataset.v]()), 'text/csv;charset=utf-8'),
   imprime: () => print(),
+  entra: b => pideNube(b, () => nube.entra(), 'Abriendo Google'),
+  sincroniza: b => pideNube(b, async () => { await nube.sincroniza(); if (nube.estado === 'aldia') tostada('Todo guardado'); }),
+  acepta: b => pideNube(b, async () => { await nube.responde(b.dataset.id, true); tostada('Ya estás en el equipo'); }),
+  rechaza: b => pideNube(b, () => nube.responde(b.dataset.id, false)),
+  'abre-finca': b => pideNube(b, () => (nube.activa ? nube.cambiaFinca(b.dataset.id) : nube.abre(b.dataset.id))),
+  'quita-equipo': b => confirma(b.dataset.v === 'invitado' ? `¿Retirar la invitación a ${b.dataset.id}?` : `¿Quitarle el acceso a ${b.dataset.id}?`, 'Quitar', () => pideNube(b, () => nube.quita(b.dataset.id))),
+  sale: () => { const p = nube.pendientes, fn = async () => { await nube.sale(); location.hash = '#/cuenta'; dibuja(); }; if (p) confirma(`Hay ${p === 1 ? 'un cambio' : `${p} cambios`} sin subir. Si cierras la sesión se pierden.`, 'Cerrar y perderlos', fn); else fn(); },
   respaldo: () => baja(`respaldo-${N.hoy()}.json`, JSON.stringify(db), 'application/json'),
   vacia: () => confirma('¿Borrar todo y empezar con tu campo?', 'Vaciar', () => { { const { pais, moneda } = db.ajustes; db = N.vacia(); Object.assign(db.ajustes, { pais, moneda }); } cambia('Listo, empieza por una parcela'); location.hash = '#/cuarteles'; }),
   demo: () => confirma('¿Reemplazar todo por los datos de ejemplo?', 'Reemplazar', () => { db = ejemplo(db.ajustes.pais, db.ajustes.moneda); guarda(); dibuja(); tostada('Datos de ejemplo cargados'); }),
@@ -209,6 +252,12 @@ const AC = {
   'tj-ancho': b => { const x = ui.borrador.find(([k]) => k === b.dataset.k); x[1] = (x[1] % 3) + 1; redibujaPanel(`[data-ac="tj-ancho"][data-k="${b.dataset.k}"]`); },
   'tj-mueve': b => { const l = ui.borrador, i = l.findIndex(([k]) => k === b.dataset.k), j = i + Number(b.dataset.v); if (j < 0 || j >= l.length) return; [l[i], l[j]] = [l[j], l[i]]; redibujaPanel(`[data-ac="tj-mueve"][data-k="${b.dataset.k}"][data-v="${b.dataset.v}"]`); },
 };
+/** pedido al servidor desde un botón: lo bloquea mientras tanto y muestra el error */
+async function pideNube(b, fn, txt) {
+  const antes = b.innerHTML; b.disabled = true; if (txt) b.textContent = txt;
+  try { await fn(); } catch (e) { if (!e.tipo) console.error(e); tostada(e.tipo ? e.message : 'Algo no salió bien. Inténtalo de nuevo.', true); }
+  if (b.isConnected) { b.disabled = false; b.innerHTML = antes; }
+}
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-ac]');
   if (b) { if (b.dataset.ac !== 'avisos') cierraAvisos(); AC[b.dataset.ac](b); return; }
@@ -255,6 +304,8 @@ document.addEventListener('submit', e => {
     if (!['ventas', 'gastos', 'jornadas', 'labores', 'insumos', 'personas'].some(k => db[k].length)) return aplica();
     confirma('¿Cambiar la moneda? Los montos ya anotados no se convierten: quedan con el mismo número.', 'Cambiar moneda', aplica);
   }
+  else if (f.matches('[data-finca]')) { e.preventDefault(); const d = datos(f); pideNube(f.querySelector('.b--negro'), async () => { await nube.creaFinca({ ...d, sube: !!d.sube }); location.hash = '#/inicio'; tostada('Finca creada'); }, 'Creando'); }
+  else if (f.matches('[data-invita]')) { e.preventDefault(); const d = datos(f); pideNube(f.querySelector('.b'), async () => { document.activeElement?.blur(); await nube.invita(d.correo, d.rol); tostada(`${ROL[d.rol]} invitado. Avísale que entre con ese correo.`); }); }
   else if (f.matches('[data-lector]')) { e.preventDefault(); lectura(f.elements.codigo.value); }
   else if (f.matches('[data-dosis]')) e.preventDefault();
 });
@@ -265,7 +316,7 @@ document.addEventListener('input', e => {
   if (e.target.matches('[data-busca]')) buscar(e.target.value);
 });
 document.addEventListener('change', async e => {
-  if (e.target.matches('[data-ajustes] [name=pais]')) { e.target.form.elements.moneda.value = PAISES[e.target.value].moneda; return; }
+  if (e.target.matches('[data-ajustes] [name=pais], [data-finca] [name=pais]')) { e.target.form.elements.moneda.value = PAISES[e.target.value].moneda; return; }
   if (e.target.matches('[data-destino]')) { ui.cuartel = Number(e.target.value); return; }
   if (!e.target.matches('[data-carga]') || !e.target.files[0]) return;
   try { const d = JSON.parse(await e.target.files[0].text()); if (!sirve(d)) throw 0; confirma('¿Reemplazar los datos actuales por este respaldo?', 'Reemplazar', () => { db = d; cambia('Respaldo cargado'); }); } catch { tostada('Ese archivo no es un respaldo válido.', true); }
@@ -278,7 +329,7 @@ function buscar(q) {
   const r = $('[data-res]'), t = plano(q.trim());
   if (!t) { r.hidden = true; return; }
   const si = (...x) => x.some(v => plano(v).includes(t));
-  const l = [...MENU.flatMap(([, m]) => m).filter(([, n]) => si(n)).map(([h, n, i]) => [h, n, 'Módulo', i]), ...db.cuarteles.filter(c => si(c.nombre, c.cultivo, c.cod)).map(c => [`cuartel/${c.id}`, c.nombre, `${c.cultivo || 'Sin cultivo'}, parcela`, 'cuartel']), ...db.clientes.filter(c => si(c.nombre)).map(c => ['cobranza', c.nombre, 'Cliente', 'cartao']), ...db.personas.filter(p => si(p.nombre)).map(p => ['cuadrilla', p.nombre, p.rol || 'Persona', 'gente']), ...db.insumos.filter(i => si(i.nombre)).map(i => ['bodega', i.nombre, 'Insumo', 'bodega']), ...[...db.cosechas].reverse().filter(h => si(h.codigo)).map(h => [`trazabilidad/${h.codigo}`, h.codigo, `${h.cultivo}, lote`, 'cosecha'])].slice(0, 8);
+  const l = [...MENU.flatMap(([, m]) => m).filter(([h, n]) => si(n) && !(nube.rol === 'capataz' && NO_CAPATAZ.includes(h))).map(([h, n, i]) => [h, n, 'Módulo', i]), ...db.cuarteles.filter(c => si(c.nombre, c.cultivo, c.cod)).map(c => [`cuartel/${c.id}`, c.nombre, `${c.cultivo || 'Sin cultivo'}, parcela`, 'cuartel']), ...db.clientes.filter(c => si(c.nombre)).map(c => ['cobranza', c.nombre, 'Cliente', 'cartao']), ...db.personas.filter(p => si(p.nombre)).map(p => ['cuadrilla', p.nombre, p.rol || 'Persona', 'gente']), ...db.insumos.filter(i => si(i.nombre)).map(i => ['bodega', i.nombre, 'Insumo', 'bodega']), ...(nube.rol === 'capataz' ? [] : [...db.cosechas]).reverse().filter(h => si(h.codigo)).map(h => [`trazabilidad/${h.codigo}`, h.codigo, `${h.cultivo}, lote`, 'cosecha'])].slice(0, 8);
   r.innerHTML = l.length ? l.map(([h, n, s, i]) => `<a href="#/${h}">${ico(i)}<span>${esc(n)}</span><small>${esc(s)}</small></a>`).join('') : '<p>Sin resultados.</p>';
   r.hidden = false;
 }
@@ -293,5 +344,6 @@ document.addEventListener('keydown', e => {
 });
 main.addEventListener('click', () => { const r = $('[data-res]'); if (r) r.hidden = true; });
 
-guarda();
+if (!nube.activa) guarda();
 dibuja();
+nube.arranca();

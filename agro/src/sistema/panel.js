@@ -52,10 +52,12 @@ function biblioteca(ui) {
     ${grupos.map(g => `<h3>${g}</h3>${libres.filter(([, w]) => w.g === g).map(([k, w]) => `<button type="button" class="biblio__it" data-ac="tj-agrega" data-k="${k}"><span><b>${w.t}</b><small>${w.d}</small></span>${ico('mas')}</button>`).join('')}`).join('') || '<p class="nada">Ya están todas en tu panel.</p>'}
     <button type="button" class="b b--texto" data-ac="tj-original">Volver al orden original</button></aside>`;
 }
-export function inicio(db, ui) {
-  const l = ui.borrador || orden(db);
+// lo que un capataz no recibe del servidor no puede salir en su panel
+const CAPATAZ = ['cosecha', 'asistencia', 'carencias', 'labores', 'bodega', 'insumos'];
+export function inicio(db, ui, id, rol) {
+  const l = rol === 'capataz' ? CAPATAZ.map(k => [k, 1]) : ui.borrador || orden(db);
   return `<div class="cab"><div><h1>Inicio</h1><p>${esc(db.ajustes.fundo)} · ${plural(db.cuarteles.length, 'parcela', 'parcelas')}, ${dec(db.cuarteles.reduce((s, c) => s + c.ha, 0))} ha</p></div>
       <div class="cab__ac"><div class="segm" role="group" aria-label="Período">${[7, 30, 90].map(d => `<button type="button" data-ac="periodo" data-v="${d}" aria-pressed="${ui.dias === d}">${d} días</button>`).join('')}</div>
-      ${ui.borrador ? '' : `<button type="button" class="b" data-ac="tj-edita">${ico('ajustes')}Personalizar</button>`}</div></div>
+      ${ui.borrador || rol === 'capataz' ? '' : `<button type="button" class="b" data-ac="tj-edita">${ico('ajustes')}Personalizar</button>`}</div></div>
     <div class="panel ${ui.borrador ? 'is-editando' : ''}"><div class="panel__grilla" data-grilla>${l.map(x => tarjeta(db, x, ui)).join('') || '<p class="nada nada--grande">Tu panel está vacío. Agrega una tarjeta desde la biblioteca.</p>'}</div>${ui.borrador ? biblioteca(ui) : ''}</div>`;
 }

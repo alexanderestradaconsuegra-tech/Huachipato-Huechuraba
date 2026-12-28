@@ -15,7 +15,11 @@ export const suma = (f, dias) => { const [a, m, d] = f.split('-').map(Number); r
 export const entre = (a, b) => { const t = f => { const [y, m, d] = f.split('-').map(Number); return Date.UTC(y, m - 1, d); }; return Math.round((t(b) - t(a)) / 864e5); };
 export const fechaValida = f => /^\d{4}-\d{2}-\d{2}$/.test(f || '') && suma(f, 0) === f;
 
-const nuevoId = db => ++db.sec;
+// Con cuenta anotan varios equipos a la vez, a veces sin conexión: el id junta el segundo en que se anota y un azar de 4 millones,
+// para que dos equipos no lo repitan (un id repetido pisaría un registro). Dentro de un equipo siempre crece. Alcanza hasta el año 2093 sin perder precisión.
+const DESDE = Date.UTC(2025, 0, 1), AZAR = 2 ** 22;
+export const nuevoId = db => (db.sec = db.nube ? Math.max(db.sec + 1, Math.floor((Date.now() - DESDE) / 1000) * AZAR + Math.floor(Math.random() * AZAR)) : db.sec + 1);
+const pago = (db, p) => (db.nube ? { ...p, id: nuevoId(db) } : p);
 export const busca = (db, tabla, id) => db[tabla].find(x => x.id === Number(id));
 const pide = (db, tabla, id, msg) => { const x = busca(db, tabla, id); exige(x, msg); return x; };
 
@@ -160,7 +164,7 @@ export function vender(db, d) {
     items.push({ lote: h.id, kg: saca });
   }
   const folio = db.ventas.reduce((m, v) => Math.max(m, v.folio), 1000) + 1;
-  const v = { id: nuevoId(db), folio, fecha, cliente: cli.id, cultivo: d.cultivo, kg, precio, total, items, entrega: d.entrega || 'pendiente', pagos: abono > 0 ? [{ fecha, monto: abono, metodo: d.metodo || METODOS[0] }] : [] };
+  const v = { id: nuevoId(db), folio, fecha, cliente: cli.id, cultivo: d.cultivo, kg, precio, total, items, entrega: d.entrega || 'pendiente', pagos: abono > 0 ? [pago(db, { fecha, monto: abono, metodo: d.metodo || METODOS[0] })] : [] };
   db.ventas.push(v);
   return v;
 }
@@ -184,7 +188,7 @@ export function abonar(db, clienteId, cuanto, metodo = METODOS[0], fecha = hoy()
   for (const v of abiertas) {
     if (!queda) break;
     const p = Math.min(queda, saldo(v));
-    v.pagos.push({ fecha, monto: p, metodo });
+    v.pagos.push(pago(db, { fecha, monto: p, metodo }));
     queda = redondea(queda - p);
   }
 }

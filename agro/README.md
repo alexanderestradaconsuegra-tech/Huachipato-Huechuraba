@@ -50,7 +50,7 @@ En el código la parcela se llama `cuartel` (tablas, rutas y formularios); el te
 - No emite facturas electrónicas ni calcula leyes laborales de ningún país.
 - Solo español.
 
-- Los datos viven en `localStorage` de cada navegador (clave `campo:v1`). No hay cuentas, roles, multiempresa ni sincronización.
+- Sin cuenta, los datos viven en `localStorage` (clave `campo:v1`). Con cuenta se guardan en Supabase, separados por finca y con roles: ver `servidor/LEEME.md`. Hasta activar Google allí, el botón de entrar avisa que no está disponible.
 - Los días de carencia de la demo son de ejemplo. El plazo real sale de la etiqueta autorizada de cada producto.
 - WhatsApp se abre con enlaces `wa.me`; no hay envío automático.
 - Campos, personas, clientes y cifras son inventados.

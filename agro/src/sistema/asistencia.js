@@ -1,6 +1,6 @@
 // Asistencia: quién entró, quién sigue dentro y cuántas horas estuvo. Reglas puras, igual que nucleo.js.
 // Una marca es una estadía { persona, cuartel, entra, sale, medio }. entra y sale son 'AAAA-MM-DDTHH:MM:SS' en hora local.
-import { ErrorCampo, anotarJornada, busca, hoy, iso, suma } from './nucleo.js';
+import { ErrorCampo, anotarJornada, busca, hoy, iso, suma, nuevoId } from './nucleo.js';
 
 const exige = (ok, msg) => { if (!ok) throw new ErrorCampo(msg); };
 export const REPETIDA = 120;      // segundos: una segunda lectura antes de esto es la misma pasada por el lector
@@ -34,7 +34,7 @@ export function marcar(db, { codigo, persona, cuartel, medio }, t = ahora()) {
   const m = abierta(db, p.id), pendiente = !!m && olvidada(m, t);
   if (m && !pendiente) { m.sale = t; m.medioSale = via; return { tipo: 'salida', persona: p, marca: m, pendiente: false }; }
   exige(busca(db, 'cuarteles', cuartel), 'Elige la parcela donde va a trabajar.');
-  const n = { id: ++db.sec, persona: p.id, cuartel: Number(cuartel), entra: t, sale: '', medio: via, medioSale: '', motivo: '', jornada: false };
+  const n = { id: nuevoId(db), persona: p.id, cuartel: Number(cuartel), entra: t, sale: '', medio: via, medioSale: '', motivo: '', jornada: false };
   db.marcas.push(n);
   return { tipo: 'entrada', persona: p, marca: n, pendiente };
 }
