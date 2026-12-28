@@ -49,9 +49,10 @@ Pexels (licencia Pexels). El número es el id de la foto: `https://www.pexels.co
 
     python3 herramientas/fotos.py <carpeta>     # requiere numpy y Pillow
 
+Las de las tarjetas de producto (`tarjeta-maiz`, `tarjeta-cafe`, `tarjeta-cana`) no son de Pexels: se generaron con IA y se recortaron a 1000×1389.
+
 | Uso | Id |
 | --- | --- |
-| Tarjetas de producto | 36403186, 8207694, 30122023 |
 | Trazabilidad | 732547 |
 | Cierre | 15256032 |
 | Sombra de hojas | 5797992 |

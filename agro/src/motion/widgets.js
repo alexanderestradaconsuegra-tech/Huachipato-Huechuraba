@@ -30,8 +30,8 @@ function cobrar(card) {
   let t;
   copiar.addEventListener('click', async () => {
     let ok = true;
-    try { await navigator.clipboard.writeText('C3-1222-01'); } catch { ok = false; }
-    copiar.textContent = ok ? 'Copiado' : 'C3-1222-01';
+    try { await navigator.clipboard.writeText('C4-1222-01'); } catch { ok = false; }
+    copiar.textContent = ok ? 'Copiado' : 'C4-1222-01';
     copiar.classList.add('is-ok');
     clearTimeout(t);
     t = espera(() => { copiar.textContent = 'Copiar'; copiar.classList.remove('is-ok'); }, 1800);

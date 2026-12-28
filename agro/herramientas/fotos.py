@@ -14,9 +14,6 @@ OUT.mkdir(parents=True, exist_ok=True)
 
 # nombre: (id, recorte (x0, y0, x1, y1) en fracción de la foto, ancho final, proporción final, ajuste)
 FOTOS = {
-    'receber':         (36403186, (0.00, 0.04, 1.00, 0.96), 1000, 0.72, dict(sat=0.92)),
-    'pagar':           (8207694,  (0.00, 0.00, 1.00, 0.78), 1000, 0.72, dict(sat=0.9, warm=0.02, q=70, liso=0.7)),
-    'prever':          (30122023, (0.27, 0.00, 0.75, 1.00), 1000, 0.72, dict(sat=0.9, q=74)),
     'banco':           (732547,   (0.00, 0.10, 1.00, 0.92), 2400, 2.05, dict(sat=0.9, q=72, liso=0.5)),
     'banco-celular':   (732547,   (0.36, 0.06, 0.92, 1.00), 1080, 0.80, dict(sat=0.9, q=72, liso=0.5)),
     'fecho':           (15256032, (0.00, 0.00, 1.00, 1.00), 2400, 1.40, dict(sat=0.95)),
