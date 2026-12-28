@@ -27,6 +27,15 @@ Todo está en `marca.config.js`. `webhookDemo` recibe un POST JSON `{ correo, or
 | `src/sistema/demo.js` | Temporada de ejemplo, con fechas relativas a hoy |
 | `pruebas/` | Pruebas del núcleo |
 
+## Asistencia
+
+`#/marcar` es la pantalla del portón: la primera lectura marca la entrada y la siguiente, la salida. Lee el QR con la cámara (pide HTTPS o `localhost`) o recibe el código de cualquier lector USB o Bluetooth que escriba como teclado y termine con Enter, también los de pulseras RFID/NFC. Las reglas están en `src/sistema/asistencia.js` y la pantalla en `src/sistema/punto.js`.
+
+- Una segunda lectura antes de 2 minutos se ignora. Una entrada con más de 16 horas se trata como salida olvidada y se corrige con motivo.
+- "Pasar a jornadas" anota un día por persona, repartido por horas entre cuarteles. No calcula horas extra ni descuentos.
+- **No es un registro legal de asistencia.** En Chile los sistemas electrónicos se certifican y se autorizan ante la Dirección del Trabajo (Resolución Exenta 38 de 2024).
+- El QR se puede fotografiar y prestar: identifica la credencial, no a la persona.
+
 ## Límites actuales
 
 - Los datos viven en `localStorage` de cada navegador (clave `campo:v1`). No hay cuentas, roles, multiempresa ni sincronización.

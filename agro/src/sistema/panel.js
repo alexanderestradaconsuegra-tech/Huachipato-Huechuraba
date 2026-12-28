@@ -1,6 +1,7 @@
 // Panel de inicio: tarjetas que cada persona ordena, ensancha, quita o agrega desde la biblioteca.
 // Mientras se edita se trabaja sobre un borrador; nada queda guardado hasta apretar Guardar.
 import * as N from './nucleo.js';
+import * as A from './asistencia.js';
 import { apiladas, barras, linea } from './graficos.js';
 import { clp, clpNeg, dec, esc, estado, fecha, ico, kg, plural } from './util.js';
 
@@ -18,6 +19,7 @@ export const TARJETAS = {
   cosecha: { t: 'Kilos cosechados', d: 'Comparados con el período anterior', g: 'Campo', ruta: 'cosecha', ancho: 1, periodo: 1, ver: deSerie('cosecha', kg, 'Kilos cosechados') },
   ventas: { t: 'Ventas', d: 'Total vendido, comparado con el período anterior', g: 'Ventas', ruta: 'ventas', ancho: 1, periodo: 1, ver: deSerie('ventas', clp, 'Ventas') },
   jornadas: { t: 'Costo de cuadrilla', d: 'Jornadas y tratos anotados', g: 'Campo', ruta: 'cuadrilla', ancho: 1, periodo: 1, ver: deSerie('jornadas', clp, 'Costo de cuadrilla', false) },
+  asistencia: { t: 'Personal en el campo', d: 'Quién está dentro ahora, por cuartel', g: 'Campo', ruta: 'asistencia', ancho: 1, ver: db => { const f = A.dentro(db); return { valor: String(f.length), cuerpo: f.length ? barras(db.cuarteles.map(c => ({ nombre: c.nombre, valor: f.filter(m => m.cuartel === c.id).length })).filter(x => x.valor).sort((a, b) => b.valor - a.valor).slice(0, 5).map(x => ({ ...x, txt: String(x.valor) }))) : nada('No hay nadie marcado dentro.') }; } },
   margen: { t: 'Margen de la temporada', d: 'Ventas menos todo lo gastado, por cuartel', g: 'Cuentas', ruta: 'resultados', ancho: 1, ver: db => {
     const { filas, total } = N.resultado(db), max = Math.max(1, ...filas.map(f => Math.abs(f.margen)));
     return { valor: clpNeg(total.margen), cuerpo: filas.length ? `<ul class="diver">${[...filas].sort((a, b) => b.margen - a.margen).map(f => `<li><span>${esc(f.cuartel.nombre)}</span><i class="${f.margen < 0 ? 'neg' : ''}"><u style="width:${(Math.abs(f.margen) / max) * 50}%"></u></i><b class="num">${clpNeg(f.margen)}</b></li>`).join('')}</ul>` : nada('Agrega un cuartel para ver su margen.') };

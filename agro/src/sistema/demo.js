@@ -1,6 +1,7 @@
 // Datos de ejemplo: una temporada de 90 días, siempre relativa a hoy. Se arma con las mismas reglas del sistema,
 // así que nunca hay una cosecha en carencia ni una venta sin lote. El azar tiene semilla fija: sale igual cada vez.
 import * as N from './nucleo.js';
+import * as A from './asistencia.js';
 
 export function demo() {
   let s = 20261222;
@@ -67,5 +68,19 @@ export function demo() {
   g(-8, 'Mantención', 'Bomba de riego', 418000, { estado: 'por pagar', vence: d(2), cuartel: c2 }); g(-5, 'Energía y riego', 'Electricidad del pozo', 463000, { estado: 'por pagar', vence: d(5) }); g(-2, 'Arriendo', 'Arriendo de tierra', 1450000, { estado: 'por pagar', vence: d(12) });
   const queda = { [urea]: 620, [npk]: 340, [calcio]: 90, [fung]: 14.5, [insec]: 3.6, [herb]: 9, [diesel]: 410, [cajas]: 260 };
   for (const i of db.insumos) i.stock = queda[i.id];
+
+  // Asistencia: ayer completo (con un olvido) y hoy hasta la hora actual
+  const nombres = ['Camila Rojas', 'Héctor Paredes', 'Nancy Quispe', 'Jorge Millán', 'Silvia Tapia', 'Óscar Huerta', 'Elena Cayupi', 'Raúl Sandoval', 'Patricia Lagos', 'Iván Mamani', 'Gloria Vera', 'Tomás Aravena', 'Ruth Colque', 'Manuel Osses', 'Irma Leiva', 'Claudio Neira', 'Beatriz Pinto', 'Sergio Ancán'];
+  const todos = [...gente, ...nombres.map(nombre => N.guardarPersona(db, { nombre, rol: 'Cosecha', valorDia: 32000 }).id)];
+  todos.forEach((id, i) => { if (i % 3 === 0) N.busca(db, 'personas', id).pulsera = `04A${(7340033 + i * 91813).toString(16).toUpperCase()}80`; });
+  const t0 = A.ahora(), hm = min => `${String(Math.floor(min / 60)).padStart(2, '0')}:${String(Math.floor(min % 60)).padStart(2, '0')}:00`;
+  for (const k of [-1, 0]) todos.forEach((id, i) => {
+    if (r() < 0.1) return;
+    const donde = i < 5 ? [c1, c4, c3, c2, c3][i] : [c3, c4, c5][i % 3], p = N.busca(db, 'personas', id), medio = p.pulsera ? 'Pulsera' : 'QR';
+    const entra = `${d(k)}T${hm(azar(440, 485))}`, sale = `${d(k)}T${hm(azar(1010, 1075))}`;
+    if (entra > t0) return;
+    A.marcar(db, { persona: id, cuartel: donde, medio }, entra);
+    if (sale <= t0 && !(k === -1 && i === 7)) A.marcar(db, { persona: id, cuartel: donde, medio }, sale);
+  });
   return db;
 }

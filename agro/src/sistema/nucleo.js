@@ -24,8 +24,23 @@ export const METODOS = ['Transferencia', 'Efectivo', 'Tarjeta', 'Cheque'];
 export const vacia = () => ({
   v: 1, sec: 0, demo: false,
   ajustes: { fundo: 'Mi campo', responsable: '', inicio: suma(hoy(), -30), avisoDias: 3 },
-  cuarteles: [], insumos: [], labores: [], cosechas: [], clientes: [], ventas: [], gastos: [], personas: [], jornadas: [], panel: null,
+  cuarteles: [], insumos: [], labores: [], cosechas: [], clientes: [], ventas: [], gastos: [], personas: [], jornadas: [], marcas: [], panel: null,
 });
+/** Completa lo que le falta a una base guardada con una versión anterior */
+export function alDia(db) {
+  if (!db || db.v !== 1) return db;
+  db.marcas ??= [];
+  if (Array.isArray(db.personas)) for (const p of db.personas) { p.codigo ||= nuevoCodigo(db); p.pulsera ??= ''; }
+  return db;
+}
+// sin 0/O, 1/I/L: se puede dictar o escribir a mano. Al azar, para que nadie adivine el código de otra persona
+const LETRAS = '23456789ABCDEFGHJKMNPQRSTUVWXYZ';
+export function nuevoCodigo(db) {
+  for (;;) {
+    const c = [...crypto.getRandomValues(new Uint8Array(8))].map(b => LETRAS[b % LETRAS.length]).join('');
+    if (!db.personas.some(p => p.codigo === c || p.pulsera === c)) return c;
+  }
+}
 
 // ---------- cuarteles ----------
 export function guardarCuartel(db, d) {
@@ -223,9 +238,11 @@ export const debeA = (db, persona) => db.jornadas.filter(j => j.persona === pers
 export function pagarPersona(db, id) { const n = debeA(db, Number(id)); exige(n > 0, 'No hay jornadas por pagar.'); db.jornadas.forEach(j => { if (j.persona === Number(id)) j.pagada = true; }); return n; }
 export function guardarPersona(db, d) {
   exige(d.nombre?.trim(), 'Escribe el nombre.');
-  const datos = { nombre: d.nombre.trim(), rol: d.rol?.trim() || '', valorDia: num(d.valorDia || 0) || 0, tel: (d.tel || '').replace(/\D/g, '') };
+  const datos = { nombre: d.nombre.trim(), rol: d.rol?.trim() || '', valorDia: num(d.valorDia || 0) || 0, tel: (d.tel || '').replace(/\D/g, ''), pulsera: (d.pulsera || '').trim().toUpperCase() };
+  const otra = datos.pulsera && db.personas.find(p => p.id !== Number(d.id) && (p.pulsera === datos.pulsera || p.codigo === datos.pulsera));
+  exige(!otra, `Esa pulsera ya es de ${otra?.nombre}.`);
   if (d.id) return Object.assign(pide(db, 'personas', d.id, 'Esa persona ya no existe.'), datos);
-  const p = { id: nuevoId(db), ...datos }; db.personas.push(p); return p;
+  const p = { id: nuevoId(db), codigo: nuevoCodigo(db), ...datos }; db.personas.push(p); return p;
 }
 export function guardarCliente(db, d) {
   exige(d.nombre?.trim(), 'Escribe el nombre del cliente.');
@@ -238,6 +255,8 @@ export function guardarCliente(db, d) {
 export function anular(db, tabla, id) {
   const x = pide(db, tabla, id, 'Ese registro ya no existe.');
   if (tabla === 'labores' && x.estado === 'hecha' && x.insumo) { const i = busca(db, 'insumos', x.insumo); if (i) i.stock = redondea(i.stock + x.cantidad); }
+  if (tabla === 'jornadas') db.marcas.forEach(m => { if (m.persona === x.persona && m.entra.slice(0, 10) === x.fecha) m.jornada = false; });
+  if (tabla === 'marcas') exige(!x.jornada, 'Ese día ya pasó a jornadas. Anula primero la jornada.');
   if (tabla === 'cosechas') exige(x.disp === x.kg, 'Este lote ya tiene ventas. Anula primero esas ventas.');
   if (tabla === 'ventas') x.items.forEach(t => { const h = busca(db, 'cosechas', t.lote); if (h) h.disp = redondea(h.disp + t.kg); });
   if (tabla === 'gastos' && x.insumo) {
@@ -316,6 +335,8 @@ export function avisos(db, fecha = hoy()) {
   for (const l of db.labores) if (l.estado === 'programada' && l.fecha <= tope) a.push({ ruta: 'labores', nivel: l.fecha < fecha ? 'mal' : 'ojo', txt: `${l.tipo}, ${busca(db, 'cuarteles', l.cuartel)?.nombre}`, cuando: l.fecha });
   for (const g of db.gastos) if (g.estado === 'por pagar' && g.vence <= tope) a.push({ ruta: 'gastos', nivel: g.vence < fecha ? 'mal' : 'ojo', txt: `Vence ${g.detalle}`, cuando: g.vence });
   for (const c of db.cuarteles) { const k = carencia(db, c.id, fecha); if (k && k.libre === fecha) a.push({ ruta: 'carencias', nivel: 'bien', txt: `${c.nombre} ya se puede cosechar`, cuando: fecha }); }
+  const sin = db.marcas.filter(m => !m.sale && Date.now() - new Date(m.entra) > 16 * 36e5).length;
+  if (sin) a.push({ ruta: 'asistencia', nivel: 'ojo', txt: sin === 1 ? 'Una persona no marcó su salida' : `${sin} personas no marcaron su salida`, cuando: '' });
   for (const i of db.insumos) if (i.stock < i.min) a.push({ ruta: 'bodega', nivel: 'ojo', txt: `Queda poco ${i.nombre}`, cuando: '' });
   return a.sort((x, y) => (x.cuando || '9').localeCompare(y.cuando || '9'));
 }

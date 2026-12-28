@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as N from '../src/sistema/nucleo.js';
 import { demo } from '../src/sistema/demo.js';
+import * as A from '../src/sistema/asistencia.js';
 
 const H = N.hoy(), d = n => N.suma(H, n), falla = (f, re) => assert.throws(f, e => e instanceof N.ErrorCampo && re.test(e.message));
 function campo() {
@@ -81,4 +82,57 @@ test('la demo cierra: kilos, carencias y márgenes', () => {
   assert.ok(Math.abs(t.ingresos - db.ventas.reduce((s, v) => s + v.total, 0)) < 1);
   assert.ok(db.ventas.every(v => N.saldo(v) >= 0)); assert.equal(new Set(db.cosechas.map(h => h.codigo)).size, db.cosechas.length);
   console.log(JSON.stringify({ cos, ven, disp, ...Object.fromEntries(Object.entries(t).map(([k, v]) => [k, Math.round(v)])), deuda: N.deudas(db).reduce((s, e) => s + e.monto, 0), kb: JSON.stringify(db).length / 1024 | 0, filas: N.resultado(db).filas.map(f => [f.cuartel.cod, f.kg, Math.round(f.costoKg || 0), Math.round(f.margen)]) }));
+});
+
+// ---------- asistencia ----------
+const T = (h, dia = -1) => `${d(dia)}T${h}:00`;
+function conGente() {
+  const x = campo();
+  const p = N.guardarPersona(x.db, { nombre: 'Rosa', valorDia: 30000, pulsera: '04a1b2' }), q = N.guardarPersona(x.db, { nombre: 'Luis', valorDia: 30000 });
+  return { ...x, p, q };
+}
+test('la primera lectura entra, la segunda sale y la doble pasada no cuenta', () => {
+  const { db, c, p, q } = conGente();
+  assert.equal(A.marcar(db, { codigo: ` ${p.codigo.toLowerCase()} `, cuartel: c }, T('07:30')).tipo, 'entrada');
+  falla(() => A.marcar(db, { codigo: p.codigo, cuartel: c }, `${d(-1)}T07:30:04`), /hace un momento/);
+  assert.equal(A.dentro(db, T('08:00')).length, 1);
+  const s = A.marcar(db, { codigo: '04A1B2', cuartel: c }, T('17:00'));
+  assert.equal(s.tipo, 'salida'); assert.equal(s.marca.medio, 'QR'); assert.equal(s.marca.medioSale, 'Pulsera'); assert.equal(A.horas(s.marca), 9.5);
+  falla(() => A.marcar(db, { codigo: 'NADIE', cuartel: c }, T('17:00')), /no registrado/); falla(() => A.marcar(db, { codigo: '', cuartel: c }, T('17:00')), /no registrado/);
+  falla(() => A.marcar(db, { codigo: q.codigo }, T('07:30')), /cuartel/); assert.equal(db.marcas.length, 1);
+});
+test('una salida olvidada no se come la entrada del día siguiente, y se corrige con motivo', () => {
+  const { db, c, p } = conGente();
+  const m = A.marcar(db, { codigo: p.codigo, cuartel: c }, T('07:30', -2)).marca, r = A.marcar(db, { codigo: p.codigo, cuartel: c }, T('07:30'));
+  assert.equal(r.tipo, 'entrada'); assert.equal(r.pendiente, true); assert.equal(A.sinSalida(db, T('08:00')).length, 1); assert.equal(A.dentro(db, T('08:00')).length, 1);
+  assert.equal(A.marcar(db, { codigo: p.codigo, cuartel: c }, T('17:00')).marca.id, r.marca.id);
+  falla(() => A.corregirSalida(db, { marca: m.id, sale: `${d(-2)}T07:00`, motivo: 'x' }), /después/); falla(() => A.corregirSalida(db, { marca: m.id, sale: `${d(-2)}T17:00` }), /por qué/);
+  A.corregirSalida(db, { marca: m.id, sale: `${d(-2)}T17:00`, motivo: 'Olvidó marcar' }); assert.equal(m.medioSale, 'Corregida'); assert.equal(A.sinSalida(db).length, 0);
+});
+test('un turno de noche sale al día siguiente', () => {
+  const { db, c, p } = conGente();
+  A.marcar(db, { codigo: p.codigo, cuartel: c }, T('22:00', -2)); const s = A.marcar(db, { codigo: p.codigo, cuartel: c }, T('06:00'));
+  assert.equal(s.tipo, 'salida'); assert.equal(A.horas(s.marca), 8);
+});
+test('el día pasa a jornadas una sola vez y se reparte por horas', () => {
+  const { db, c, c2, p, q } = conGente(), F = d(-1);
+  A.marcar(db, { codigo: p.codigo, cuartel: c }, T('08:00')); A.marcar(db, { codigo: p.codigo, cuartel: c }, T('14:00')); A.marcar(db, { codigo: p.codigo, cuartel: c2 }, T('14:10')); A.marcar(db, { codigo: p.codigo, cuartel: c2 }, T('16:10'));
+  A.marcar(db, { codigo: q.codigo, cuartel: c }, T('08:00'));
+  assert.equal(A.previaDia(db, F).abiertas.length, 1); assert.equal(A.pasarAJornadas(db, F), 1);
+  assert.deepEqual(db.jornadas.map(j => [j.cuartel, j.cant, j.total]), [[c, 0.75, 22500], [c2, 0.25, 7500]]);
+  falla(() => A.pasarAJornadas(db, F), /No hay/);
+  const m = db.marcas[0]; falla(() => N.anular(db, 'marcas', m.id), /jornadas/);
+  db.jornadas.map(j => j.id).forEach(id => N.anular(db, 'jornadas', id)); assert.equal(A.previaDia(db, F).listas.length, 1);
+  N.anotarJornada(db, { persona: p.id, cuartel: c, fecha: F, cant: 80, valor: 420, modo: 'trato' }); assert.equal(A.previaDia(db, F).yaAnotadas.length, 1);
+});
+test('una base anterior se completa y las pulseras no se repiten', () => {
+  const db = conGente().db; delete db.marcas; db.personas.forEach(p => { delete p.codigo; delete p.pulsera; });
+  N.alDia(db); assert.deepEqual(db.marcas, []); assert.equal(new Set(db.personas.map(p => p.codigo)).size, 2); assert.match(db.personas[0].codigo, /^[2-9A-Z]{8}$/);
+  N.guardarPersona(db, { id: db.personas[0].id, nombre: 'Rosa', pulsera: 'ff1' }); falla(() => N.guardarPersona(db, { nombre: 'Otra', pulsera: 'FF1' }), /ya es de Rosa/);
+  assert.deepEqual(A.leerLista('Ana; Cosecha; $32.000\n\nJuan'), [{ nombre: 'Ana', rol: 'Cosecha', valorDia: 32000 }, { nombre: 'Juan', rol: '', valorDia: 0 }]);
+});
+test('un cultivo nuevo recorre todo: cosecha, venta y resultado', () => {
+  const { db, cli } = campo(), u = N.guardarCuartel(db, { nombre: 'Parrón', cultivo: 'Uva de mesa', variedad: 'Thompson', ha: 1 });
+  const h = N.cosechar(db, { cuartel: u.id, fecha: H, kg: 500 }); N.vender(db, { cliente: cli, cultivo: 'Uva de mesa', kg: 200, precio: 1000 });
+  assert.equal(h.disp, 300); assert.equal(N.stockCultivos(db)[0].cultivo, 'Uva de mesa'); assert.equal(N.resultado(db).filas.find(f => f.cuartel.id === u.id).ingresos, 200000);
 });

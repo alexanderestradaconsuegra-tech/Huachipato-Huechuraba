@@ -1,5 +1,6 @@
 // Una función por módulo: recibe la base y devuelve el HTML. Las acciones van en data-ac y las atiende main.js.
 import * as N from './nucleo.js';
+import * as A from './asistencia.js';
 import { apiladas, barras } from './graficos.js';
 import { clp, clpNeg, dec, ent, esc, estado, fecha, fechaLarga, ico, kg, plural } from './util.js';
 
@@ -74,9 +75,25 @@ export function resDosis(d) {
 }
 export function cuadrilla(db, ui) {
   const { filas, mas } = tope([...db.jornadas].sort((a, b) => b.fecha.localeCompare(a.fecha) || b.id - a.id), ui, 'jornadas');
-  return cab('Cuadrilla', 'Jornadas, tratos y lo que falta pagar', bt('form', 'Agregar persona', { v: 'persona' }) + nuevo('jornada', 'Anotar jornada')) +
-    (db.personas.length ? `<ul class="gente">${db.personas.map(p => { const x = N.debeA(db, p.id); return `<li class="caja"><span class="gente__in" aria-hidden="true">${esc(p.nombre.split(' ').map(w => w[0]).slice(0, 2).join(''))}</span><span><b>${esc(p.nombre)}</b><small>${esc(p.rol)}</small></span><span class="gente__debe num">${x ? `<b>${clp(x)}</b>${bt('paga-persona', 'Pagar', { id: p.id })}` : estado('Al día', 'bien')}</span></li>`; }).join('')}</ul>` : '') +
+  return cab('Cuadrilla', 'Jornadas, tratos y lo que falta pagar', bt('form', 'Agregar varias', { v: 'personas' }) + bt('form', 'Agregar persona', { v: 'persona' }) + nuevo('jornada', 'Anotar jornada')) +
+    (db.personas.length ? `<ul class="gente">${db.personas.map(p => { const x = N.debeA(db, p.id); return `<li class="caja"><span class="gente__in" aria-hidden="true">${esc(p.nombre.split(' ').map(w => w[0]).slice(0, 2).join(''))}</span><span><b><button type="button" class="enlace" data-ac="form" data-v="persona" data-id="${p.id}">${esc(p.nombre)}</button></b><small>${esc(p.rol)}</small></span><span class="gente__debe num">${x ? `<b>${clp(x)}</b>${bt('paga-persona', 'Pagar', { id: p.id })}` : estado('Al día', 'bien')}</span></li>`; }).join('')}</ul>` : '') +
     tabla([['Fecha'], ['Persona'], ['Cuartel'], ['Modo'], ['Total', 'der'], ['Pago'], ['', 'ac']], filas.map(j => [fecha(j.fecha), esc(N.busca(db, 'personas', j.persona)?.nombre), esc(cuartel(db, j.cuartel)), j.modo === 'trato' ? `Trato<small>${dec(j.cant)} por ${clp(j.valor)}</small>` : `Día${j.cant !== 1 ? `<small>${dec(j.cant)} días</small>` : ''}`, clp(j.total), j.pagada ? estado('Pagada') : estado('Por pagar', 'ojo'), quita('jornadas', j.id, 'jornada')]), db.personas.length ? 'Anota la primera jornada. Su costo va al cuartel donde se trabajó.' : 'Primero agrega a las personas que trabajan contigo.', db.personas.length ? nuevo('jornada', 'Anotar jornada') : bt('form', 'Agregar persona', { v: 'persona', c: 'b--negro' })) + mas;
+}
+
+const dura = h => `${Math.floor(h + 1e-9)} h ${String(Math.floor((h % 1) * 60 + 1e-6)).padStart(2, '0')} min`;
+const DIAS = ['Hoy', 'Ayer', '7 días', 'Sin salida'];
+export function asistencia(db, ui) {
+  const f = ui.filtro.asistencia || 'Hoy', hoy = N.hoy(), t = A.ahora();
+  const aqui = A.dentro(db, t), sin = A.sinSalida(db, t), deHoy = A.rango(db, hoy);
+  const l = f === 'Sin salida' ? [...sin].reverse() : f === 'Ayer' ? A.rango(db, A.ayer(), A.ayer()) : f === '7 días' ? A.rango(db, N.suma(hoy, -6)) : deHoy;
+  const { filas, mas } = tope(l, ui, 'marcas');
+  const por = db.cuarteles.map(c => ({ nombre: c.nombre, valor: aqui.filter(m => m.cuartel === c.id).length })).filter(x => x.valor).sort((a, b) => b.valor - a.valor);
+  const quien = m => N.busca(db, 'personas', m.persona)?.nombre || 'Persona borrada', fechaDia = f === 'Ayer' ? A.ayer() : hoy, previa = A.previaDia(db, fechaDia);
+  return cab('Asistencia', 'Quién entró, quién sigue dentro y cuántas horas lleva', bt('csv', 'Exportar', { v: 'asistencia' }) + '<a class="b" href="#/credenciales">Credenciales</a>' + `<a class="b b--negro" href="#/marcar">${ico('qr')}Abrir punto de marcación</a>`) +
+    cifras([['Dentro ahora', ent(aqui.length), 'personas en el campo'], ['Entraron hoy', ent(new Set(deHoy.map(m => m.persona)).size), `de ${plural(db.personas.length, 'registrada', 'registradas')}`], ['Horas de hoy', dec(Math.round(deHoy.filter(m => m.sale || !A.olvidada(m, t)).reduce((s, m) => s + A.horas(m, t), 0) * 10) / 10), 'sumando a todos'], ['Sin salida', ent(sin.length), 'de días anteriores']]) +
+    (por.length ? `<section class="caja"><h2>Dónde está la gente ahora</h2>${barras(por.map(x => ({ ...x, txt: plural(x.valor, 'persona', 'personas') })))}</section>` : '') +
+    `<div class="fila fila--sep">${filtros('asistencia', DIAS, f)}${f === 'Hoy' || f === 'Ayer' ? bt('cierra-dia', `Pasar a jornadas (${previa.listas.length})`, { v: fechaDia }) : ''}</div>` +
+    tabla([['Persona'], ['Cuartel'], ['Entrada'], ['Salida'], ['Horas', 'der'], ['Marcó con'], ['', 'ac']], filas.map(m => [`<b>${esc(quien(m))}</b>`, esc(cuartel(db, m.cuartel)), `${A.hora(m.entra)}<small>${fecha(A.dia(m))}</small>`, m.sale ? `${A.hora(m.sale)}${m.motivo ? `<small>Corregida: ${esc(m.motivo)}</small>` : ''}` : A.olvidada(m, t) ? estado('Sin salida', 'mal') : estado('Dentro', 'bien'), A.olvidada(m, t) ? '' : dura(A.horas(m, t)), esc(m.medio), (m.sale || m.jornada ? '' : bt('form-salida', 'Anotar salida', { id: m.id })) + (m.jornada ? estado('En jornadas') : quita('marcas', m.id, `marca de ${quien(m)}`))]), f === 'Sin salida' ? 'Todos marcaron su salida.' : 'No hay marcas en estas fechas.', `<a class="b b--negro" href="#/marcar">Abrir punto de marcación</a>`) + mas;
 }
 export const ENTREGA = { pendiente: ['Por despachar', 'ojo', 'Despachar'], 'en ruta': ['En ruta', 'azul', 'Entregada'], entregado: ['Entregada', 'bien', ''] };
 export function ventas(db, ui) {

@@ -1,5 +1,6 @@
 // Formularios del sistema: cada uno describe sus campos y qué regla del núcleo ejecuta. main.js los muestra en un <dialog>.
 import * as N from './nucleo.js';
+import * as A from './asistencia.js';
 import { clp, dec, esc, fecha, kg, plural } from './util.js';
 
 const op = l => l.map(o => (Array.isArray(o) ? o : [o, o]));
@@ -7,10 +8,13 @@ const cuarteles = db => db.cuarteles.map(c => [c.id, `${c.nombre}${c.cultivo ? `
 const hoyF = () => ({ n: 'fecha', t: 'Fecha', tipo: 'date', v: N.hoy() });
 const falta = (que, form) => ({ falta: que, form });
 
+// sugerencias: el campo acepta cualquier otro texto
+const CULTIVOS = ['Ají', 'Ajo', 'Alfalfa', 'Almendro', 'Arándano', 'Arroz', 'Arveja', 'Avellano europeo', 'Avena', 'Brócoli', 'Cebada', 'Cebolla', 'Cereza', 'Choclo', 'Ciruela', 'Durazno', 'Espinaca', 'Frambuesa', 'Frutilla', 'Kiwi', 'Lechuga', 'Limón', 'Maíz', 'Mandarina', 'Manzana', 'Maravilla', 'Melón', 'Naranja', 'Nectarín', 'Nogal', 'Olivo', 'Palta', 'Papa', 'Pepino', 'Pera', 'Pimentón', 'Poroto', 'Raps', 'Remolacha', 'Repollo', 'Sandía', 'Tomate', 'Trigo', 'Uva de mesa', 'Uva vinífera', 'Zanahoria', 'Zapallo', 'Zapallo italiano'];
+
 export const FORMS = {
   cuartel: {
     t: d => (d.id ? 'Editar cuartel' : 'Nuevo cuartel'), ok: 'Cuartel guardado', tabla: 'cuarteles',
-    campos: () => [{ n: 'nombre', t: 'Nombre' }, { n: 'ha', t: 'Hectáreas', tipo: 'num' }, { n: 'cultivo', t: 'Cultivo', ay: 'Déjalo vacío si está en descanso', op: 1 }, { n: 'variedad', t: 'Variedad', op: 1 }, { n: 'siembra', t: 'Fecha de siembra', tipo: 'date', op: 1 }],
+    campos: () => [{ n: 'nombre', t: 'Nombre' }, { n: 'ha', t: 'Hectáreas', tipo: 'num' }, { n: 'cultivo', t: 'Cultivo', lista: CULTIVOS, ay: 'Elige uno o escribe el tuyo. Vacío si está en descanso', op: 1 }, { n: 'variedad', t: 'Variedad', ay: 'Ejemplo: Thompson, Cabernet, Choclero', op: 1 }, { n: 'siembra', t: 'Siembra o plantación', tipo: 'date', op: 1 }],
     hace: N.guardarCuartel,
   },
   labor: {
@@ -51,7 +55,25 @@ export const FORMS = {
     hace: N.comprarInsumo,
   },
   gasto: { t: () => 'Anotar gasto', ok: 'Gasto anotado', campos: db => [{ n: 'detalle', t: 'En qué se gastó', ancho: 1 }, { n: 'monto', t: 'Monto', tipo: 'num' }, { n: 'categoria', t: 'Categoría', sel: op(N.CATEGORIAS) }, { n: 'cuartel', t: 'Va a', sel: [['', 'Todo el campo, por hectárea'], ...cuarteles(db)], op: 1 }, hoyF(), { n: 'estado', t: 'Pago', sel: [['pagado', 'Pagado'], ['por pagar', 'Por pagar']] }, { n: 'vence', t: 'Vence', tipo: 'date', op: 1, ay: 'Solo si queda por pagar' }], hace: N.guardarGasto },
-  persona: { t: () => 'Agregar persona', ok: 'Persona guardada', tabla: 'personas', campos: () => [{ n: 'nombre', t: 'Nombre' }, { n: 'rol', t: 'Función', lista: ['Capataz', 'Tractorista', 'Riego', 'Cosecha'], op: 1 }, { n: 'valorDia', t: 'Valor del día', tipo: 'num', op: 1 }], hace: N.guardarPersona },
+  persona: { t: d => (d.id ? 'Editar persona' : 'Agregar persona'), ok: 'Persona guardada', tabla: 'personas', campos: () => [{ n: 'nombre', t: 'Nombre' }, { n: 'rol', t: 'Función', lista: ['Capataz', 'Tractorista', 'Riego', 'Cosecha'], op: 1 }, { n: 'valorDia', t: 'Valor del día', tipo: 'num', op: 1 }, { n: 'tel', t: 'Teléfono', tipo: 'tel', op: 1 }, { n: 'pulsera', t: 'Pulsera o tarjeta', ay: 'Pon el cursor aquí y pásala por el lector. El QR se crea solo', op: 1, ancho: 1 }], hace: N.guardarPersona },
+  personas: {
+    t: () => 'Agregar varias personas', ok: r => `${plural(r, 'persona agregada', 'personas agregadas')}`,
+    campos: () => [{ n: 'lista', t: 'Una persona por línea', tipo: 'texto', ancho: 1, ay: 'Nombre; función; valor del día. También puedes pegar tres columnas desde Excel' }],
+    vivo: (db, d) => { const l = A.leerLista(d.lista); return l.length ? ['', `${plural(l.length, 'persona', 'personas')}. ${l.filter(x => !x.valorDia).length ? `${l.filter(x => !x.valorDia).length} sin valor del día.` : ''}`] : null; },
+    hace: (db, d) => { const l = A.leerLista(d.lista); if (!l.length) throw new N.ErrorCampo('Escribe al menos un nombre.'); l.forEach(x => N.guardarPersona(db, x)); return l.length; },
+  },
+  marca: {
+    t: () => 'Marcar a mano', ok: r => `${r.tipo === 'entrada' ? 'Entrada' : 'Salida'} de ${r.persona.nombre}`, antes: db => (!db.personas.length ? falta('Primero agrega a la persona.', 'persona') : !db.cuarteles.length && falta('Primero agrega un cuartel.', 'cuartel')),
+    campos: (db, p) => [{ n: 'persona', t: 'Persona', sel: [...db.personas].sort((a, b) => a.nombre.localeCompare(b.nombre)).map(x => [x.id, x.nombre]) }, { n: 'cuartel', t: 'Cuartel', sel: cuarteles(db), v: p.pre }],
+    vivo: (db, d) => { const m = A.abierta(db, Number(d.persona)); return m && !A.olvidada(m) ? ['', `Entró a las ${A.hora(m.entra)}. Se marcará su salida ahora.`] : ['', 'Se marcará su entrada ahora.']; },
+    hace: (db, d) => A.marcar(db, { persona: Number(d.persona), cuartel: d.cuartel, medio: 'A mano' }),
+  },
+  salida: {
+    t: () => 'Anotar la salida', ok: 'Salida corregida',
+    campos: (db, p) => { const m = N.busca(db, 'marcas', p.pre); return [{ n: 'marca', tipo: 'hidden', v: p.pre }, { n: 'sale', t: 'Fecha y hora de salida', tipo: 'datetime-local', v: m ? m.entra.slice(0, 16) : '', ay: 'Parte en la hora de entrada: cámbiala', ancho: 1 }, { n: 'motivo', t: 'Motivo', lista: ['Olvidó marcar', 'Lector sin batería', 'Perdió la credencial'], ancho: 1 }]; },
+    vivo: (db, d) => { const m = N.busca(db, 'marcas', d.marca); return m ? ['', `${esc(N.busca(db, 'personas', m.persona)?.nombre)} entró el ${fecha(A.dia(m))} a las ${A.hora(m.entra)}.`] : null; },
+    hace: A.corregirSalida,
+  },
   jornada: {
     t: () => 'Anotar jornada', ok: 'Jornada anotada', antes: db => (!db.personas.length ? falta('Primero agrega a la persona.', 'persona') : !db.cuarteles.length && falta('Primero agrega un cuartel.', 'cuartel')),
     campos: db => [{ n: 'persona', t: 'Persona', sel: db.personas.map(p => [p.id, p.nombre]) }, { n: 'cuartel', t: 'Cuartel', sel: cuarteles(db) }, { n: 'modo', t: 'Modo', sel: [['día', 'Al día'], ['trato', 'A trato']] }, { n: 'cant', t: 'Días o unidades', tipo: 'num', v: 1 }, { n: 'valor', t: 'Valor de cada uno', tipo: 'num', v: db.personas[0]?.valorDia || '' }, hoyF()],
@@ -65,7 +87,7 @@ export function pinta(db, nombre, p = {}) {
   const campos = f.campos(db, p).map(c => {
     const v = x ? x[c.n] ?? '' : c.v ?? '', id = `c-${c.n}`, req = c.op ? '' : 'required', ay = c.ay ? `aria-describedby="${id}-ay"` : '';
     if (c.tipo === 'hidden') return `<input type="hidden" name="${c.n}" value="${esc(v)}" />`;
-    const ctl = c.sel ? `<select id="${id}" name="${c.n}" ${ay}>${c.sel.map(([k, t]) => `<option value="${esc(k)}" ${String(k) === String(v) ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select>`
+    const ctl = c.tipo === 'texto' ? `<textarea id="${id}" name="${c.n}" rows="8" ${req} ${ay}>${esc(v)}</textarea>` : c.sel ? `<select id="${id}" name="${c.n}" ${ay}>${c.sel.map(([k, t]) => `<option value="${esc(k)}" ${String(k) === String(v) ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select>`
       : `<input id="${id}" name="${c.n}" value="${esc(v)}" ${req} ${ay} autocomplete="off" ${c.tipo === 'num' ? 'type="number" inputmode="decimal" min="0" step="any"' : `type="${c.tipo || 'text'}" maxlength="120"`} ${c.lista ? `list="${id}-l"` : ''} />${c.lista ? `<datalist id="${id}-l">${c.lista.map(o => `<option value="${esc(o)}"></option>`).join('')}</datalist>` : ''}`;
     return `<div class="campo ${c.ancho ? 'campo--ancho' : ''}"><label for="${id}">${esc(c.t)}${c.op ? ' <span>opcional</span>' : ''}</label>${ctl}${c.ay ? `<small id="${id}-ay">${esc(c.ay)}</small>` : ''}</div>`;
   }).join('');
