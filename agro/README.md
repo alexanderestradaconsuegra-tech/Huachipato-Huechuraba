@@ -1,6 +1,6 @@
 # Brota
 
-Landing y sistema de gestión agrícola: siembras, labores, carencias, cosecha por lote, ventas, cobranza y margen por cuartel.
+Landing y sistema de gestión agrícola: siembras, labores, carencias, cosecha por lote, ventas, cobranza y margen por parcela.
 Vite sin framework. Proyecto independiente del sitio que vive en la raíz del repositorio.
 
 ## Uso
@@ -32,11 +32,23 @@ Todo está en `marca.config.js`. `webhookDemo` recibe un POST JSON `{ correo, or
 `#/marcar` es la pantalla del portón: la primera lectura marca la entrada y la siguiente, la salida. Lee el QR con la cámara (pide HTTPS o `localhost`) o recibe el código de cualquier lector USB o Bluetooth que escriba como teclado y termine con Enter, también los de pulseras RFID/NFC. Las reglas están en `src/sistema/asistencia.js` y la pantalla en `src/sistema/punto.js`.
 
 - Una segunda lectura antes de 2 minutos se ignora. Una entrada con más de 16 horas se trata como salida olvidada y se corrige con motivo.
-- "Pasar a jornadas" anota un día por persona, repartido por horas entre cuarteles. No calcula horas extra ni descuentos.
-- **No es un registro legal de asistencia.** En Chile los sistemas electrónicos se certifican y se autorizan ante la Dirección del Trabajo (Resolución Exenta 38 de 2024).
+- "Pasar a jornadas" anota un día por persona, repartido por horas entre parcelas. No calcula horas extra ni descuentos.
+- **No es un registro legal de asistencia.** Cada país tiene sus reglas. En Chile, por ejemplo, los sistemas electrónicos se certifican y se autorizan ante la Dirección del Trabajo (Resolución Exenta 38 de 2024).
 - El QR se puede fotografiar y prestar: identifica la credencial, no a la persona.
 
+## País y moneda
+
+`src/sistema/pais.js` define 17 países y 15 monedas. El país cambia el formato de los números, el separador del CSV y el prefijo de WhatsApp; la moneda se elige aparte. Cada finca lleva una sola moneda y cambiarla no convierte lo ya anotado.
+
+`sistema.html?pais=MX` abre el ejemplo en la moneda de ese país. No pisa datos propios ni un ejemplo que ya se modificó. `ref` solo escala los montos de ejemplo: no es un tipo de cambio.
+
+En el código la parcela se llama `cuartel` (tablas, rutas y formularios); el texto visible dice "parcela".
+
 ## Límites actuales
+
+- Superficie en hectáreas y peso en kilos. Faltan manzana, cuadra, quintal, arroba y tonelada.
+- No emite facturas electrónicas ni calcula leyes laborales de ningún país.
+- Solo español.
 
 - Los datos viven en `localStorage` de cada navegador (clave `campo:v1`). No hay cuentas, roles, multiempresa ni sincronización.
 - Los días de carencia de la demo son de ejemplo. El plazo real sale de la etiqueta autorizada de cada producto.
@@ -49,13 +61,13 @@ Pexels (licencia Pexels). El número es el id de la foto: `https://www.pexels.co
 
     python3 herramientas/fotos.py <carpeta>     # requiere numpy y Pillow
 
-Las de las tarjetas de producto (`tarjeta-maiz`, `tarjeta-cafe`, `tarjeta-cana`) no son de Pexels: se generaron con IA y se recortaron a 1000×1389.
+Las de las tarjetas de producto (`tarjeta-maiz`, `tarjeta-cafe`, `tarjeta-cana`) y las de cultivo `cultivo-cafe` y `cultivo-cana` no son de Pexels: se generaron con IA y se recortaron a 1000×1389.
 
 | Uso | Id |
 | --- | --- |
 | Trazabilidad | 732547 |
 | Cierre | 15256032 |
 | Sombra de hojas | 5797992 |
-| Hortalizas, frutales, cereales, viñas, viveros | 3040700, 574919, 265216, 442116, 1105019 |
+| Hortalizas, frutales, cereales | 3040700, 574919, 265216 |
 
 Las capas del hero vienen del concepto original.

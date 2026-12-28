@@ -18,7 +18,7 @@ export function credenciales(db) {
 }
 
 export function marcar(db, ui) {
-  if (!db.personas.length || !db.cuarteles.length) return `<div class="cab"><div><h1>Punto de marcación</h1><p>Entrada y salida del personal</p></div></div><div class="caja vacio"><p>${db.cuarteles.length ? 'Primero agrega a las personas.' : 'Primero agrega un cuartel.'}</p><button type="button" class="b b--negro" data-ac="form" data-v="${db.cuarteles.length ? 'personas' : 'cuartel'}">Agregar</button></div>`;
+  if (!db.personas.length || !db.cuarteles.length) return `<div class="cab"><div><h1>Punto de marcación</h1><p>Entrada y salida del personal</p></div></div><div class="caja vacio"><p>${db.cuarteles.length ? 'Primero agrega a las personas.' : 'Primero agrega una parcela.'}</p><button type="button" class="b b--negro" data-ac="form" data-v="${db.cuarteles.length ? 'personas' : 'cuartel'}">Agregar</button></div>`;
   const u = ui.ultima, id = db.cuarteles.some(c => c.id === ui.cuartel) ? ui.cuartel : db.cuarteles[0].id;
   const ult = db.marcas.flatMap(m => [{ t: m.entra, m, q: 'Entrada' }, ...(m.sale ? [{ t: m.sale, m, q: 'Salida' }] : [])]).filter(x => x.t.slice(0, 10) === N.hoy()).sort((a, b) => b.t.localeCompare(a.t)).slice(0, 6);
   return `<div class="cab"><div><h1>Punto de marcación</h1><p>La primera pasada marca la entrada y la siguiente, la salida</p></div><div class="cab__ac"><a class="b" href="#/asistencia">Ver asistencia</a><button type="button" class="b" data-ac="form" data-v="marca" data-pre="${id}">Marcar a mano</button></div></div>

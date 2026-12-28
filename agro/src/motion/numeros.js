@@ -1,10 +1,10 @@
-// Números de Chile con tabular-nums; el conteo anda con la curva de la marca y termina en el valor exacto.
+// Números de la landing (punto de miles) con tabular-nums; el conteo anda con la curva de la marca y termina en el valor exacto.
 import { reduzido } from './movimiento.js';
 
-const nf = new Intl.NumberFormat('es-CL', { maximumFractionDigits: 0, useGrouping: 'always' });
+const nf = new Intl.NumberFormat('es-CO', { maximumFractionDigits: 0, useGrouping: 'always' });
 export const ent = n => nf.format(Math.round(n));
 export const kg = n => `${ent(n)} kg`;
-export const clp = n => `$${ent(n)}`;
+export const usd = n => `US$${ent(n)}`;
 
 export function conta(el, de, para, fmt = kg, dur = 1100) {
   if (!el) return;

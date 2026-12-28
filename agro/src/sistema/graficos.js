@@ -24,12 +24,12 @@ export function linea(s, fmt, nombre) {
 
 /** filas: [{ nombre, valor, txt }] */
 export function barras(filas) {
-  const max = Math.max(1, ...filas.map(f => f.valor));
+  const max = Math.max(...filas.map(f => f.valor)) || 1;
   return `<ul class="barras">${filas.map(f => `<li><span>${esc(f.nombre)}</span><b class="num">${esc(f.txt)}</b><i><u style="width:${Math.max(0.6, (f.valor / max) * 100)}%"></u></i></li>`).join('')}</ul>`;
 }
 
 export const COSTOS = [['insumos', 'Insumos'], ['gente', 'Cuadrilla'], ['maquinaria', 'Maquinaria'], ['gastos', 'Gastos']];
-/** costo apilado por cuartel: una barra por fila, 4 partes en orden fijo */
+/** costo apilado por parcela: una barra por fila, 4 partes en orden fijo */
 export function apiladas(filas, fmt) {
   const max = Math.max(1, ...filas.map(f => f.costo));
   return `<p class="leyenda leyenda--arriba">${COSTOS.map(([k, t]) => `<i class="c-${k}"></i>${t}`).join('')}</p><ul class="barras barras--pila">${filas.map(f => `<li tabindex="0" data-burbuja="${esc(`<b>${esc(f.cuartel.nombre)}</b>${COSTOS.map(([k, t]) => `<span><em class="c-${k}"></em>${t}<i>${fmt(f[k])}</i></span>`).join('')}`)}"><span>${esc(f.cuartel.nombre)}</span><b class="num">${fmt(f.costo)}</b><i style="--w:${(f.costo / max) * 100}%">${COSTOS.map(([k]) => (f[k] > 0 ? `<u class="c-${k}" style="flex:${f[k]}"></u>` : '')).join('')}</i></li>`).join('')}</ul>`;

@@ -1,7 +1,7 @@
 // Las tres tarjetas y la trazabilidad. El HTML trae el estado final; aquí se vuelve al de antes y se anima una vez.
 import { reduzido } from './movimiento.js';
 import { quandoVisivel } from './entradas.js';
-import { clp, conta } from './numeros.js';
+import { usd, conta } from './numeros.js';
 
 const espera = (fn, ms) => setTimeout(fn, ms);
 
@@ -62,12 +62,12 @@ function labores(card) {
 function prever(card) {
   if (reduzido()) return;
   const v = card.querySelector('[data-previsto]'), c = card.querySelector('.curva');
-  v.textContent = clp(9600000);
+  v.textContent = usd(9600);
   c.classList.add('curva-antes');
   quandoVisivel(card, () => espera(() => {
     c.classList.add('curva-anda');
     c.classList.remove('curva-antes');
-    conta(v, 9600000, 18400000, clp, 2000);
+    conta(v, 9600, 18400, usd, 2000);
   }, 500), 0.6);
 }
 

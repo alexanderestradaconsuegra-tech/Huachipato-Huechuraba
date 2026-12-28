@@ -12,7 +12,8 @@ import * as P from './punto.js';
 import { inicio, orden, ORDEN, TARJETAS } from './panel.js';
 import { FORMS, pinta } from './formularios.js';
 import { activaGraficos } from './graficos.js';
-import { clp, esc, fecha, fechaLarga, ico, kg } from './util.js';
+import { MONEDAS, PAISES } from './pais.js';
+import { separador, usaPais, plata, esc, fecha, fechaLarga, ico, kg } from './util.js';
 
 // ---------- datos: este navegador ----------
 const CLAVE = 'campo:v1', raiz = document.getElementById('sistema');
@@ -21,10 +22,13 @@ function lee() { try { const d = JSON.parse(localStorage.getItem(CLAVE)); return
 function guarda() { try { localStorage.setItem(CLAVE, JSON.stringify(db)); return true; } catch { tostada('No se pudo guardar: este navegador bloquea el guardado o no tiene espacio.', true); return false; } }
 let db = lee();
 // los datos de ejemplo viven en fechas relativas a hoy: si nadie los tocó, se rehacen cada día
-if (!db || (db.demo && !db.tocada && db.hecha !== N.hoy())) { const panel = db?.panel || null; db = demo(); db.panel = panel; db.hecha = N.hoy(); }
+const ejemplo = (pais, moneda) => { const panel = db?.panel || null, n = demo(pais, moneda); n.panel = panel; n.hecha = N.hoy(); n.version = 2; return n; };
+// sistema.html?pais=MX abre el ejemplo en la moneda de ese país (para mandar a un contacto); nunca pisa datos propios ni un ejemplo ya tocado
+const pedido = new URLSearchParams(location.search).get('pais')?.toUpperCase(), paisUrl = Object.hasOwn(PAISES, pedido || '') ? pedido : null;
+if (!db || (db.demo && !db.tocada && (db.hecha !== N.hoy() || db.version !== 2 || (paisUrl && paisUrl !== db.ajustes.pais)))) db = ejemplo(paisUrl || (db?.version === 2 ? db.ajustes.pais : 'XX'), !paisUrl && db?.version === 2 ? db.ajustes.moneda : undefined);
 
 const ui = { dias: 30, borrador: null, nueva: '', filtro: {}, ver: {} };
-const MENU = [['', [['inicio', 'Inicio', 'inicio']]], ['Campo', [['cuarteles', 'Cuarteles', 'cuartel'], ['labores', 'Labores', 'labor'], ['carencias', 'Carencias', 'hoja'], ['cosecha', 'Cosecha', 'cosecha']]], ['Recursos', [['bodega', 'Bodega', 'bodega'], ['cuadrilla', 'Cuadrilla', 'gente'], ['asistencia', 'Asistencia', 'reloj']]], ['Ventas', [['ventas', 'Ventas', 'camion'], ['cobranza', 'Cobranza', 'cartao'], ['trazabilidad', 'Trazabilidad', 'elo']]], ['Cuentas', [['gastos', 'Gastos', 'notas'], ['resultados', 'Resultados', 'relatorios']]]];
+const MENU = [['', [['inicio', 'Inicio', 'inicio']]], ['Campo', [['cuarteles', 'Parcelas', 'cuartel'], ['labores', 'Labores', 'labor'], ['carencias', 'Carencias', 'hoja'], ['cosecha', 'Cosecha', 'cosecha']]], ['Recursos', [['bodega', 'Bodega', 'bodega'], ['cuadrilla', 'Cuadrilla', 'gente'], ['asistencia', 'Asistencia', 'reloj']]], ['Ventas', [['ventas', 'Ventas', 'camion'], ['cobranza', 'Cobranza', 'cartao'], ['trazabilidad', 'Trazabilidad', 'elo']]], ['Cuentas', [['gastos', 'Gastos', 'notas'], ['resultados', 'Resultados', 'relatorios']]]];
 const RUTAS = { inicio, cuarteles: V.cuarteles, cuartel: V.cuartelUno, labores: V.labores, carencias: V.carencias, cosecha: V.cosecha, bodega: V.bodega, cuadrilla: V.cuadrilla, asistencia: V.asistencia, marcar: P.marcar, credenciales: P.credenciales, ventas: V.ventas, cobranza: V.cobranza, trazabilidad: V.trazabilidad, gastos: V.gastos, resultados: V.resultados, ajustes: V.ajustes };
 const ruta = () => { const [r, p] = location.hash.replace(/^#\/?/, '').split('/'); let id = ''; try { id = decodeURIComponent(p || ''); } catch { /* dirección mal escrita */ } return { r: Object.hasOwn(RUTAS, r) ? r : 'inicio', id }; };
 
@@ -34,7 +38,7 @@ raiz.innerHTML = `<a class="salta" href="#contenido">Ir al contenido</a>
   <button type="button" class="barra-s__av" data-ac="avisos" aria-label="Avisos" aria-expanded="false">${ico('sino')}<i data-cuenta></i></button><a class="barra-s__campo" href="#/ajustes" data-campo></a></header>
 <div class="cuerpo"><nav class="lado" data-lado aria-label="Módulos">${MENU.map(([g, l]) => `${g ? `<h2>${g}</h2>` : ''}${l.map(([r, t, i]) => `<a href="#/${r}" data-r="${r}">${ico(i)}${t}</a>`).join('')}`).join('')}<a class="lado__aj" href="#/ajustes" data-r="ajustes">${ico('ajustes')}Ajustes</a></nav><div class="velo" data-ac="menu"></div>
   <main id="contenido" tabindex="-1"></main></div>
-<nav class="abajo" aria-label="Accesos rápidos"><a href="#/inicio" data-r="inicio">${ico('inicio')}Inicio</a><a href="#/cuarteles" data-r="cuarteles">${ico('cuartel')}Cuarteles</a><button type="button" data-ac="anota">${ico('mas')}<span>Anotar</span></button><a href="#/cosecha" data-r="cosecha">${ico('cosecha')}Cosecha</a><a href="#/ventas" data-r="ventas">${ico('camion')}Ventas</a></nav>
+<nav class="abajo" aria-label="Accesos rápidos"><a href="#/inicio" data-r="inicio">${ico('inicio')}Inicio</a><a href="#/cuarteles" data-r="cuarteles">${ico('cuartel')}Parcelas</a><button type="button" data-ac="anota">${ico('mas')}<span>Anotar</span></button><a href="#/cosecha" data-r="cosecha">${ico('cosecha')}Cosecha</a><a href="#/ventas" data-r="ventas">${ico('camion')}Ventas</a></nav>
 <dialog class="dlg" aria-labelledby="dlg-t"></dialog><div class="avisos" data-avisos hidden></div><div class="tostadas" role="status" aria-live="polite"></div>`;
 const $ = s => document.querySelector(s), main = $('#contenido'), dlg = $('.dlg'), limpia = activaGraficos();
 
@@ -52,7 +56,7 @@ function pintaBarra() {
   if (m.dataset.modo !== modo) {
     m.dataset.modo = modo;
     m.innerHTML = modo === 'edita' ? `<div class="guardar"><span data-sucio></span><button type="button" class="b b--osc" data-ac="tj-descarta">Descartar</button><button type="button" class="b b--claro" data-ac="tj-guarda">Guardar</button></div>`
-      : `<div class="busca" role="search">${ico('busca')}<input type="search" placeholder="Buscar cuarteles, lotes y clientes" aria-label="Buscar" autocomplete="off" data-busca /><kbd>Ctrl K</kbd><div class="busca__res" data-res hidden></div></div>`;
+      : `<div class="busca" role="search">${ico('busca')}<input type="search" placeholder="Buscar parcelas, lotes y clientes" aria-label="Buscar" autocomplete="off" data-busca /><kbd>Ctrl K</kbd><div class="busca__res" data-res hidden></div></div>`;
   }
   const s = m.querySelector('[data-sucio]'); if (s) s.textContent = sucio() ? 'Cambios sin guardar' : 'Editando el panel';
   const a = N.avisos(db); const c = $('[data-cuenta]'); c.textContent = a.length || ''; c.hidden = !a.length;
@@ -60,9 +64,10 @@ function pintaBarra() {
   $('[data-campo]').innerHTML = `<span>${esc(db.ajustes.fundo)}</span><b aria-hidden="true">${esc(db.ajustes.fundo.split(/\s+/).map(w => w[0]).slice(-2).join('').toUpperCase())}</b>`;
 }
 function dibuja() {
+  usaPais(db.ajustes);
   const { r, id } = ruta();
   limpia();
-  main.innerHTML = `${db.demo && r === 'inicio' && !ui.borrador ? `<p class="demo-nota">Estás viendo un campo de ejemplo. Todo se puede tocar. <a href="#/ajustes">Usar mis datos</a></p>` : ''}${RUTAS[r](db, ui, id)}`;
+  main.innerHTML = `${db.demo && r === 'inicio' && !ui.borrador ? `<p class="demo-nota">Estás viendo un campo de ejemplo en ${MONEDAS[db.ajustes.moneda].nombre.toLowerCase()} (${db.ajustes.moneda}). <a href="#/ajustes">Cambiar país o usar mis datos</a></p>` : ''}${RUTAS[r](db, ui, id)}`;
   main.dataset.ruta = r;
   document.querySelectorAll('[data-r]').forEach(a => { const si = a.dataset.r === r || (r === 'cuartel' && a.dataset.r === 'cuarteles') || ((r === 'marcar' || r === 'credenciales') && a.dataset.r === 'asistencia'); if (si) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
   document.title = `${main.querySelector('h1')?.textContent || 'Sistema'} · ${MARCA.nombre}`;
@@ -115,14 +120,14 @@ function baja(nombre, contenido, tipo) {
   const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(new Blob([contenido], { type: tipo })), download: nombre });
   a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
-// punto y coma y BOM: Excel en español lo abre bien. Un texto que parte con = + - @ se antepone con ' para que no se ejecute como fórmula.
-const csv = filas => '\ufeff' + filas.map(f => f.map(v => (typeof v === 'number' ? String(Math.round(v * 100) / 100).replace('.', ',') : `"${String(v ?? '').replace(/^[=+\-@\t\r]/, "'$&").replace(/"/g, '""')}"`)).join(';')).join('\r\n');
+// BOM, y el separador que Excel espera en cada país: punto y coma donde el decimal es coma (Colombia, Chile), coma donde es punto (México, Perú). Un texto que parte con = + - @ se antepone con ' para que no se ejecute como fórmula.
+const csv = filas => '\ufeff' + filas.map(f => f.map(v => (typeof v === 'number' ? String(Math.round(v * 100) / 100).replace('.', separador()) : `"${String(v ?? '').replace(/^[=+\-@\t\r]/, "'$&").replace(/"/g, '""')}"`)).join(separador() === ',' ? ';' : ',')).join('\r\n');
 const EXPORTA = {
-  labores: () => [['Fecha', 'Estado', 'Labor', 'Cuartel', 'Cultivo', 'Insumo', 'Cantidad', 'Unidad', 'Carencia (días)', 'Reingreso (horas)', 'Responsable', 'Costo', 'Nota'], ...[...db.labores].sort((a, b) => a.fecha.localeCompare(b.fecha)).map(l => { const i = N.busca(db, 'insumos', l.insumo), c = N.busca(db, 'cuarteles', l.cuartel); return [l.fecha, l.estado, l.tipo, c?.nombre, c?.cultivo, i?.nombre, l.cantidad, i?.unidad, l.carencia, l.reingreso, l.resp, l.costoInsumo + l.costoMaq, l.nota]; })],
+  labores: () => [['Fecha', 'Estado', 'Labor', 'Parcela', 'Cultivo', 'Insumo', 'Cantidad', 'Unidad', 'Carencia (días)', 'Reingreso (horas)', 'Responsable', 'Costo', 'Nota'], ...[...db.labores].sort((a, b) => a.fecha.localeCompare(b.fecha)).map(l => { const i = N.busca(db, 'insumos', l.insumo), c = N.busca(db, 'cuarteles', l.cuartel); return [l.fecha, l.estado, l.tipo, c?.nombre, c?.cultivo, i?.nombre, l.cantidad, i?.unidad, l.carencia, l.reingreso, l.resp, l.costoInsumo + l.costoMaq, l.nota]; })],
   ventas: () => [['Folio', 'Fecha', 'Cliente', 'Producto', 'Kilos', 'Precio', 'Total', 'Pagado', 'Saldo', 'Entrega', 'Lotes'], ...db.ventas.map(v => [v.folio, v.fecha, N.busca(db, 'clientes', v.cliente)?.nombre, v.cultivo, v.kg, v.precio, v.total, N.pagado(v), N.saldo(v), v.entrega, v.items.map(t => N.busca(db, 'cosechas', t.lote)?.codigo).join(', ')])],
-  resultados: () => [['Cuartel', 'Cultivo', 'Hectáreas', 'Kilos', 'Ventas', 'Insumos', 'Cuadrilla', 'Maquinaria', 'Gastos', 'Costo', 'Margen', 'Margen por ha', 'Costo por kilo'], ...N.resultado(db).filas.map(f => [f.cuartel.nombre, f.cuartel.cultivo, f.cuartel.ha, f.kg, f.ingresos, f.insumos, f.gente, f.maquinaria, f.gastos, f.costo, f.margen, f.margenHa, f.costoKg ?? ''])],
+  resultados: () => [['Parcela', 'Cultivo', 'Hectáreas', 'Kilos', 'Ventas', 'Insumos', 'Cuadrilla', 'Maquinaria', 'Gastos', 'Costo', 'Margen', 'Margen por ha', 'Costo por kilo'], ...N.resultado(db).filas.map(f => [f.cuartel.nombre, f.cuartel.cultivo, f.cuartel.ha, f.kg, f.ingresos, f.insumos, f.gente, f.maquinaria, f.gastos, f.costo, f.margen, f.margenHa, f.costoKg ?? ''])],
 };
-EXPORTA.asistencia = () => [['Fecha', 'Persona', 'Función', 'Cuartel', 'Entrada', 'Salida', 'Horas', 'Entró con', 'Salió con', 'Motivo de corrección', 'En jornadas'], ...[...db.marcas].sort((a, b) => a.entra.localeCompare(b.entra)).map(m => { const p = N.busca(db, 'personas', m.persona); return [A.dia(m), p?.nombre, p?.rol, N.busca(db, 'cuarteles', m.cuartel)?.nombre, A.hora(m.entra), m.sale ? (A.dia(m) === m.sale.slice(0, 10) ? '' : `${m.sale.slice(0, 10)} `) + A.hora(m.sale) : '', m.sale ? A.horas(m) : '', m.medio, m.medioSale, m.motivo, m.jornada ? 'Sí' : 'No']; })];
+EXPORTA.asistencia = () => [['Fecha', 'Persona', 'Función', 'Parcela', 'Entrada', 'Salida', 'Horas', 'Entró con', 'Salió con', 'Motivo de corrección', 'En jornadas'], ...[...db.marcas].sort((a, b) => a.entra.localeCompare(b.entra)).map(m => { const p = N.busca(db, 'personas', m.persona); return [A.dia(m), p?.nombre, p?.rol, N.busca(db, 'cuarteles', m.cuartel)?.nombre, A.hora(m.entra), m.sale ? (A.dia(m) === m.sale.slice(0, 10) ? '' : `${m.sale.slice(0, 10)} `) + A.hora(m.sale) : '', m.sale ? A.horas(m) : '', m.medio, m.medioSale, m.motivo, m.jornada ? 'Sí' : 'No']; })];
 /** Una lectura del punto de marcación, venga del lector, del teclado o de la cámara */
 function lectura(codigo) {
   if (!codigo.trim() || dlg.open) return;
@@ -138,10 +143,10 @@ function lectura(codigo) {
   P.suena(ok); dibuja();
 }
 const whatsapp = (tel, txt) => open(`https://wa.me/${tel}?text=${encodeURIComponent(txt)}`, '_blank', 'noopener');
-const textoVenta = v => `*${db.ajustes.fundo}*\nVenta ${v.folio}, ${fechaLarga(v.fecha)}\n${v.cultivo}: ${kg(v.kg)} a ${clp(v.precio)}\nTotal: ${clp(v.total)}${N.saldo(v) ? `\nSaldo: ${clp(N.saldo(v))}` : '\nPagada'}\nLotes: ${v.items.map(t => N.busca(db, 'cosechas', t.lote)?.codigo).join(', ')}`;
+const textoVenta = v => `*${db.ajustes.fundo}*\nVenta ${v.folio}, ${fechaLarga(v.fecha)}\n${v.cultivo}: ${kg(v.kg)} a ${plata(v.precio)}\nTotal: ${plata(v.total)}${N.saldo(v) ? `\nSaldo: ${plata(N.saldo(v))}` : '\nPagada'}\nLotes: ${v.items.map(t => N.busca(db, 'cosechas', t.lote)?.codigo).join(', ')}`;
 function recibo(id) {
   const v = N.busca(db, 'ventas', id), c = N.busca(db, 'clientes', v.cliente);
-  abre(`<div class="recibo"><header><h2 id="dlg-t">Venta ${v.folio}</h2><button type="button" class="b b--ico" data-ac="cierra" aria-label="Cerrar">✕</button></header><p>${esc(c?.nombre)}, ${fechaLarga(v.fecha)}</p><dl class="num"><div><dt>${esc(v.cultivo)}<small>${kg(v.kg)} a ${clp(v.precio)}</small></dt><dd>${clp(v.total)}</dd></div>${v.pagos.map(p => `<div><dt>${esc(p.metodo)}<small>${fecha(p.fecha)}</small></dt><dd>-${clp(p.monto)}</dd></div>`).join('')}<div class="recibo__t"><dt>Saldo</dt><dd>${clp(N.saldo(v))}</dd></div></dl><h3>Salió de</h3><ul>${v.items.map(t => { const h = N.busca(db, 'cosechas', t.lote); return `<li><a class="mono fuerte" href="#/trazabilidad/${h?.codigo}" data-ac="cierra">${h?.codigo}</a><span class="num">${kg(t.kg)}</span></li>`; }).join('')}</ul><footer><button type="button" class="b b--negro" data-ac="envia" data-id="${v.id}">Enviar por WhatsApp</button></footer></div>`);
+  abre(`<div class="recibo"><header><h2 id="dlg-t">Venta ${v.folio}</h2><button type="button" class="b b--ico" data-ac="cierra" aria-label="Cerrar">✕</button></header><p>${esc(c?.nombre)}, ${fechaLarga(v.fecha)}</p><dl class="num"><div><dt>${esc(v.cultivo)}<small>${kg(v.kg)} a ${plata(v.precio)}</small></dt><dd>${plata(v.total)}</dd></div>${v.pagos.map(p => `<div><dt>${esc(p.metodo)}<small>${fecha(p.fecha)}</small></dt><dd>-${plata(p.monto)}</dd></div>`).join('')}<div class="recibo__t"><dt>Saldo</dt><dd>${plata(N.saldo(v))}</dd></div></dl><h3>Salió de</h3><ul>${v.items.map(t => { const h = N.busca(db, 'cosechas', t.lote); return `<li><a class="mono fuerte" href="#/trazabilidad/${h?.codigo}" data-ac="cierra">${h?.codigo}</a><span class="num">${kg(t.kg)}</span></li>`; }).join('')}</ul><footer><button type="button" class="b b--negro" data-ac="envia" data-id="${v.id}">Enviar por WhatsApp</button></footer></div>`);
 }
 
 // ---------- panel: mover con animación ----------
@@ -170,7 +175,7 @@ const AC = {
   'cierra-dia': b => {
     const f = b.dataset.v, p = A.previaDia(db, f), l = (t, g) => (g.length ? `<li><b>${g.length}</b> ${t}: ${esc(g.slice(0, 4).map(x => x.nombre).join(', '))}${g.length > 4 ? ` y ${g.length - 4} más` : ''}</li>` : '');
     if (!p.listas.length) return tostada(p.abiertas.length ? 'Todavía falta la salida de quienes entraron.' : 'No hay marcas nuevas para pasar a jornadas.', true);
-    abre(`<form method="dialog"><header><h2 id="dlg-t">Pasar el ${fecha(f)} a jornadas</h2></header><p>${p.listas.length === 1 ? 'Se anota un día a una persona' : `Se anota un día a ${p.listas.length} personas`}, por ${clp(p.total)} en total. El costo se reparte entre los cuarteles según las horas de cada uno.</p><ul class="previa">${l('siguen sin salida y no pasan', p.abiertas)}${l('ya tienen una jornada ese día y no pasan', p.yaAnotadas)}${l('no tienen valor del día y no pasan', p.sinValor)}</ul><footer><button type="button" class="b" data-ac="cierra">Cancelar</button><button type="button" class="b b--negro" data-confirma>Pasar a jornadas</button></footer></form>`);
+    abre(`<form method="dialog"><header><h2 id="dlg-t">Pasar el ${fecha(f)} a jornadas</h2></header><p>${p.listas.length === 1 ? 'Se anota un día a una persona' : `Se anota un día a ${p.listas.length} personas`}, por ${plata(p.total)} en total. El costo se reparte entre las parcelas según las horas de cada uno.</p><ul class="previa">${l('siguen sin salida y no pasan', p.abiertas)}${l('ya tienen una jornada ese día y no pasan', p.yaAnotadas)}${l('no tienen valor del día y no pasan', p.sinValor)}</ul><footer><button type="button" class="b" data-ac="cierra">Cancelar</button><button type="button" class="b b--negro" data-confirma>Pasar a jornadas</button></footer></form>`);
     dlg.querySelector('[data-confirma]').addEventListener('click', () => { dlg.close(); const x = intenta(() => A.pasarAJornadas(db, f), m => tostada(m, true)); if (x) cambia(x.r === 1 ? 'Una jornada anotada' : `Jornadas de ${x.r} personas anotadas`); });
   },
   camara: async () => {
@@ -185,16 +190,16 @@ const AC = {
   completa: b => { const x = intenta(() => N.completarLabor(db, b.dataset.id), m => tostada(m, true)); if (x) cambia('Labor hecha'); },
   anula: b => confirma('¿Anular este registro? Se devuelve lo que movió de bodega.', 'Anular', () => { const x = intenta(() => { N.anular(db, b.dataset.v, b.dataset.id); return true; }, m => tostada(m, true)); if (x) cambia('Registro anulado'); }),
   'paga-gasto': b => { N.pagarGasto(db, b.dataset.id); cambia('Gasto pagado'); },
-  'paga-persona': b => { const p = N.busca(db, 'personas', b.dataset.id); confirma(`¿Marcar como pagado ${clp(N.debeA(db, p.id))} a ${p.nombre}?`, 'Marcar pagado', () => { const x = intenta(() => N.pagarPersona(db, p.id), m => tostada(m, true)); if (x) cambia('Jornadas pagadas'); }); },
+  'paga-persona': b => { const p = N.busca(db, 'personas', b.dataset.id); confirma(`¿Marcar como pagado ${plata(N.debeA(db, p.id))} a ${p.nombre}?`, 'Marcar pagado', () => { const x = intenta(() => N.pagarPersona(db, p.id), m => tostada(m, true)); if (x) cambia('Jornadas pagadas'); }); },
   entrega: b => { const v = N.busca(db, 'ventas', b.dataset.id); v.entrega = v.entrega === 'pendiente' ? 'en ruta' : 'entregado'; cambia(v.entrega === 'en ruta' ? 'Venta en ruta' : 'Venta entregada'); },
   recibo: b => recibo(b.dataset.id),
   envia: b => { const v = N.busca(db, 'ventas', b.dataset.id); whatsapp(N.busca(db, 'clientes', v.cliente)?.tel || '', textoVenta(v)); },
-  cobra: b => { const x = N.deudas(db).find(e => e.cliente.id === Number(b.dataset.id)); whatsapp(x.cliente.tel || '', `Hola ${x.cliente.nombre}, te escribimos de ${db.ajustes.fundo}. Tienes un saldo pendiente de ${clp(x.monto)} desde el ${fecha(x.desde)}. ¿Cuándo podemos coordinar el pago?`); },
+  cobra: b => { const x = N.deudas(db).find(e => e.cliente.id === Number(b.dataset.id)); whatsapp(x.cliente.tel || '', `Hola ${x.cliente.nombre}, te escribimos de ${db.ajustes.fundo}. Tienes un saldo pendiente de ${plata(x.monto)} desde el ${fecha(x.desde)}. ¿Cuándo podemos coordinar el pago?`); },
   csv: b => baja(`${b.dataset.v}-${N.hoy()}.csv`, csv(EXPORTA[b.dataset.v]()), 'text/csv;charset=utf-8'),
   imprime: () => print(),
   respaldo: () => baja(`respaldo-${N.hoy()}.json`, JSON.stringify(db), 'application/json'),
-  vacia: () => confirma('¿Borrar todo y empezar con tu campo?', 'Vaciar', () => { db = N.vacia(); cambia('Listo, empieza por un cuartel'); location.hash = '#/cuarteles'; }),
-  demo: () => confirma('¿Reemplazar todo por los datos de ejemplo?', 'Reemplazar', () => { db = demo(); db.hecha = N.hoy(); guarda(); dibuja(); tostada('Datos de ejemplo cargados'); }),
+  vacia: () => confirma('¿Borrar todo y empezar con tu campo?', 'Vaciar', () => { { const { pais, moneda } = db.ajustes; db = N.vacia(); Object.assign(db.ajustes, { pais, moneda }); } cambia('Listo, empieza por una parcela'); location.hash = '#/cuarteles'; }),
+  demo: () => confirma('¿Reemplazar todo por los datos de ejemplo?', 'Reemplazar', () => { db = ejemplo(db.ajustes.pais, db.ajustes.moneda); guarda(); dibuja(); tostada('Datos de ejemplo cargados'); }),
   'tj-edita': () => { ui.borrador = structuredClone(orden(db)); redibujaPanel(); },
   'tj-descarta': () => { ui.borrador = null; ui.nueva = ''; redibujaPanel('[data-ac="tj-edita"]'); },
   'tj-guarda': () => { db.panel = ui.borrador; ui.borrador = null; const ok = guarda(); redibujaPanel('[data-ac="tj-edita"]'); ui.nueva = ''; if (ok) tostada('Panel guardado'); },
@@ -240,7 +245,16 @@ document.addEventListener('submit', e => {
     const x = intenta(() => def.hace(db, datos(f)), m => { err.textContent = m; const v = f.querySelector('[data-vivo]'); if (v) v.hidden = true; });
     if (x) { dlg.close(); cambia(typeof def.ok === 'function' ? def.ok(x.r) : def.ok); }
   } else if (f.matches('[data-lote]')) { e.preventDefault(); const c = f.elements.lote.value.trim(); if (c) location.hash = `#/trazabilidad/${encodeURIComponent(c)}`; }
-  else if (f.matches('[data-ajustes]')) { e.preventDefault(); const d = datos(f); if (!d.fundo.trim() || !N.fechaValida(d.inicio)) return tostada('Revisa el nombre y la fecha.', true); db.ajustes = { fundo: d.fundo.trim(), responsable: d.responsable.trim(), inicio: d.inicio, avisoDias: Math.min(30, Math.max(0, Math.round(Number(d.avisoDias)) || 0)) }; cambia('Ajustes guardados'); }
+  else if (f.matches('[data-ajustes]')) {
+    e.preventDefault(); const d = datos(f); if (!d.fundo.trim() || !N.fechaValida(d.inicio)) return tostada('Revisa el nombre y la fecha.', true);
+    const antes = db.ajustes, pais = PAISES[d.pais] ? d.pais : antes.pais, moneda = MONEDAS[d.moneda] ? d.moneda : antes.moneda;
+    const nuevos = { pais, moneda, fundo: d.fundo.trim(), responsable: d.responsable.trim(), inicio: d.inicio, avisoDias: Math.min(30, Math.max(0, Math.round(Number(d.avisoDias)) || 0)) };
+    const aplica = () => { db.ajustes = nuevos; cambia('Ajustes guardados'); };
+    if (moneda === antes.moneda) return aplica();
+    if (db.demo && !db.tocada) { db = ejemplo(pais, moneda); Object.assign(db.ajustes, nuevos); guarda(); dibuja(); tostada(`Ejemplo en ${MONEDAS[moneda].nombre.toLowerCase()}`); return; }
+    if (!['ventas', 'gastos', 'jornadas', 'labores', 'insumos', 'personas'].some(k => db[k].length)) return aplica();
+    confirma('¿Cambiar la moneda? Los montos ya anotados no se convierten: quedan con el mismo número.', 'Cambiar moneda', aplica);
+  }
   else if (f.matches('[data-lector]')) { e.preventDefault(); lectura(f.elements.codigo.value); }
   else if (f.matches('[data-dosis]')) e.preventDefault();
 });
@@ -251,6 +265,7 @@ document.addEventListener('input', e => {
   if (e.target.matches('[data-busca]')) buscar(e.target.value);
 });
 document.addEventListener('change', async e => {
+  if (e.target.matches('[data-ajustes] [name=pais]')) { e.target.form.elements.moneda.value = PAISES[e.target.value].moneda; return; }
   if (e.target.matches('[data-destino]')) { ui.cuartel = Number(e.target.value); return; }
   if (!e.target.matches('[data-carga]') || !e.target.files[0]) return;
   try { const d = JSON.parse(await e.target.files[0].text()); if (!sirve(d)) throw 0; confirma('¿Reemplazar los datos actuales por este respaldo?', 'Reemplazar', () => { db = d; cambia('Respaldo cargado'); }); } catch { tostada('Ese archivo no es un respaldo válido.', true); }
@@ -263,7 +278,7 @@ function buscar(q) {
   const r = $('[data-res]'), t = plano(q.trim());
   if (!t) { r.hidden = true; return; }
   const si = (...x) => x.some(v => plano(v).includes(t));
-  const l = [...MENU.flatMap(([, m]) => m).filter(([, n]) => si(n)).map(([h, n, i]) => [h, n, 'Módulo', i]), ...db.cuarteles.filter(c => si(c.nombre, c.cultivo, c.cod)).map(c => [`cuartel/${c.id}`, c.nombre, `${c.cultivo || 'Sin cultivo'}, cuartel`, 'cuartel']), ...db.clientes.filter(c => si(c.nombre)).map(c => ['cobranza', c.nombre, 'Cliente', 'cartao']), ...db.personas.filter(p => si(p.nombre)).map(p => ['cuadrilla', p.nombre, p.rol || 'Persona', 'gente']), ...db.insumos.filter(i => si(i.nombre)).map(i => ['bodega', i.nombre, 'Insumo', 'bodega']), ...[...db.cosechas].reverse().filter(h => si(h.codigo)).map(h => [`trazabilidad/${h.codigo}`, h.codigo, `${h.cultivo}, lote`, 'cosecha'])].slice(0, 8);
+  const l = [...MENU.flatMap(([, m]) => m).filter(([, n]) => si(n)).map(([h, n, i]) => [h, n, 'Módulo', i]), ...db.cuarteles.filter(c => si(c.nombre, c.cultivo, c.cod)).map(c => [`cuartel/${c.id}`, c.nombre, `${c.cultivo || 'Sin cultivo'}, parcela`, 'cuartel']), ...db.clientes.filter(c => si(c.nombre)).map(c => ['cobranza', c.nombre, 'Cliente', 'cartao']), ...db.personas.filter(p => si(p.nombre)).map(p => ['cuadrilla', p.nombre, p.rol || 'Persona', 'gente']), ...db.insumos.filter(i => si(i.nombre)).map(i => ['bodega', i.nombre, 'Insumo', 'bodega']), ...[...db.cosechas].reverse().filter(h => si(h.codigo)).map(h => [`trazabilidad/${h.codigo}`, h.codigo, `${h.cultivo}, lote`, 'cosecha'])].slice(0, 8);
   r.innerHTML = l.length ? l.map(([h, n, s, i]) => `<a href="#/${h}">${ico(i)}<span>${esc(n)}</span><small>${esc(s)}</small></a>`).join('') : '<p>Sin resultados.</p>';
   r.hidden = false;
 }

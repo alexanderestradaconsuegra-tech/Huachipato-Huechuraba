@@ -33,7 +33,7 @@ export function marcar(db, { codigo, persona, cuartel, medio }, t = ahora()) {
   exige(!ultima || seg(ultima, t) >= REPETIDA, `${p.nombre} ya marcó hace un momento.`);
   const m = abierta(db, p.id), pendiente = !!m && olvidada(m, t);
   if (m && !pendiente) { m.sale = t; m.medioSale = via; return { tipo: 'salida', persona: p, marca: m, pendiente: false }; }
-  exige(busca(db, 'cuarteles', cuartel), 'Elige el cuartel donde va a trabajar.');
+  exige(busca(db, 'cuarteles', cuartel), 'Elige la parcela donde va a trabajar.');
   const n = { id: ++db.sec, persona: p.id, cuartel: Number(cuartel), entra: t, sale: '', medio: via, medioSale: '', motivo: '', jornada: false };
   db.marcas.push(n);
   return { tipo: 'entrada', persona: p, marca: n, pendiente };
@@ -58,7 +58,7 @@ export function corregirSalida(db, { marca, sale, motivo }, t = ahora()) {
 export const dentro = (db, t = ahora()) => db.marcas.filter(m => !m.sale && !olvidada(m, t));
 export const sinSalida = (db, t = ahora()) => db.marcas.filter(m => olvidada(m, t));
 
-/** Qué pasaría al convertir un día de marcas en jornadas. Se cuenta un día por persona, repartido por horas entre cuarteles */
+/** Qué pasaría al convertir un día de marcas en jornadas. Se cuenta un día por persona, repartido por horas entre parcelas */
 export function previaDia(db, fecha) {
   const r = { listas: [], abiertas: [], sinValor: [], yaAnotadas: [], total: 0 };
   const gente = agrupa(db.marcas.filter(m => dia(m) === fecha && !m.jornada), m => m.persona);

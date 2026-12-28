@@ -1,9 +1,12 @@
 // Reglas del campo, sin interfaz: todo recibe `db` (un objeto plano) y lo modifica o lo lee. Se prueba en pruebas/nucleo.test.js.
 // Cuando algo no se puede hacer lanza ErrorCampo con un mensaje listo para mostrar.
+import { MONEDAS, PAISES, monedaDe } from './pais.js';
 export class ErrorCampo extends Error {}
 const exige = (ok, msg) => { if (!ok) throw new ErrorCampo(msg); };
 const num = v => { const n = Number(v); return Number.isFinite(n) ? n : NaN; };
 const redondea = n => Math.round(n * 100) / 100;
+/** redondea a lo que admite la moneda: centavos en dólares, enteros en pesos chilenos */
+export const monto = (db, n) => { const k = 10 ** monedaDe(db.ajustes).dec; return Math.round(n * k + 1e-7) / k; };
 
 // ---------- fechas: siempre 'AAAA-MM-DD' en hora local, así se comparan como texto ----------
 export const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -23,13 +26,17 @@ export const METODOS = ['Transferencia', 'Efectivo', 'Tarjeta', 'Cheque'];
 
 export const vacia = () => ({
   v: 1, sec: 0, demo: false,
-  ajustes: { fundo: 'Mi campo', responsable: '', inicio: suma(hoy(), -30), avisoDias: 3 },
+  ajustes: { pais: 'XX', moneda: 'USD', fundo: 'Mi campo', responsable: '', inicio: suma(hoy(), -30), avisoDias: 3 },
   cuarteles: [], insumos: [], labores: [], cosechas: [], clientes: [], ventas: [], gastos: [], personas: [], jornadas: [], marcas: [], panel: null,
 });
 /** Completa lo que le falta a una base guardada con una versión anterior */
 export function alDia(db) {
   if (!db || db.v !== 1) return db;
   db.marcas ??= [];
+  if (db.ajustes) { // antes todo era Chile y pesos chilenos: los montos guardados siguen significando lo mismo
+    if (!PAISES[db.ajustes.pais]) db.ajustes.pais = 'CL';
+    if (!MONEDAS[db.ajustes.moneda]) db.ajustes.moneda = PAISES[db.ajustes.pais].moneda;
+  }
   if (Array.isArray(db.personas)) for (const p of db.personas) { p.codigo ||= nuevoCodigo(db); p.pulsera ??= ''; }
   return db;
 }
@@ -45,11 +52,11 @@ export function nuevoCodigo(db) {
 // ---------- cuarteles ----------
 export function guardarCuartel(db, d) {
   const ha = num(d.ha);
-  exige(d.nombre?.trim(), 'Ponle un nombre al cuartel.');
+  exige(d.nombre?.trim(), 'Ponle un nombre a la parcela.');
   exige(ha > 0, 'La superficie tiene que ser mayor que cero.');
   exige(!d.siembra || fechaValida(d.siembra), 'Revisa la fecha de siembra.');
   const datos = { nombre: d.nombre.trim(), cultivo: d.cultivo?.trim() || '', variedad: d.variedad?.trim() || '', ha, siembra: d.siembra || '' };
-  if (d.id) return Object.assign(pide(db, 'cuarteles', d.id, 'Ese cuartel ya no existe.'), datos);
+  if (d.id) return Object.assign(pide(db, 'cuarteles', d.id, 'Esa parcela ya no existe.'), datos);
   const n = db.cuarteles.reduce((m, c) => Math.max(m, Number(c.cod.slice(1))), 0) + 1;
   const c = { id: nuevoId(db), cod: `C${n}`, ...datos };
   db.cuarteles.push(c);
@@ -57,7 +64,7 @@ export function guardarCuartel(db, d) {
 }
 
 // ---------- carencia ----------
-// Un cuartel queda libre el día aplicación + días de carencia. Manda la aplicación que libera más tarde.
+// Una parcela queda libre el día aplicación + días de carencia. Manda la aplicación que libera más tarde.
 export function carencia(db, cuartelId, fecha = hoy()) {
   let peor = null;
   for (const l of db.labores) {
@@ -75,12 +82,12 @@ function gastaInsumo(db, l) {
   const i = pide(db, 'insumos', l.insumo, 'Ese insumo ya no existe.');
   exige(i.stock + 1e-9 >= l.cantidad, `No alcanza el stock de ${i.nombre}: quedan ${i.stock} ${i.unidad}.`);
   i.stock = redondea(i.stock - l.cantidad);
-  l.costoInsumo = Math.round(l.cantidad * i.costo);
+  l.costoInsumo = monto(db, l.cantidad * i.costo);
   l.carencia = l.tipo === 'Aplicación' ? i.carencia || 0 : 0;
   l.reingreso = l.tipo === 'Aplicación' ? i.reingreso || 0 : 0;
 }
 export function crearLabor(db, d) {
-  pide(db, 'cuarteles', d.cuartel, 'Elige el cuartel.');
+  pide(db, 'cuarteles', d.cuartel, 'Elige la parcela.');
   exige(TIPOS_LABOR.includes(d.tipo), 'Elige el tipo de labor.');
   exige(fechaValida(d.fecha), 'Revisa la fecha.');
   const estado = d.estado === 'programada' ? 'programada' : 'hecha';
@@ -108,7 +115,7 @@ export function completarLabor(db, id, fecha = hoy()) {
 
 // ---------- cosecha ----------
 export function cosechar(db, d) {
-  const c = pide(db, 'cuarteles', d.cuartel, 'Elige el cuartel.');
+  const c = pide(db, 'cuarteles', d.cuartel, 'Elige la parcela.');
   const kg = num(d.kg);
   exige(c.cultivo, `${c.nombre} no tiene un cultivo asignado.`);
   exige(fechaValida(d.fecha) && d.fecha <= hoy(), 'La fecha de cosecha no puede ser futura.');
@@ -128,19 +135,20 @@ export function stockCultivos(db) {
 }
 
 // ---------- ventas y cobranza ----------
-export const pagado = v => v.pagos.reduce((s, p) => s + p.monto, 0);
-export const saldo = v => v.total - pagado(v);
+export const pagado = v => redondea(v.pagos.reduce((s, p) => s + p.monto, 0));
+export const saldo = v => redondea(v.total - pagado(v));
 export function vender(db, d) {
   const cli = pide(db, 'clientes', d.cliente, 'Elige el cliente.');
   const kg = num(d.kg), precio = num(d.precio), fecha = d.fecha || hoy();
   exige(d.cultivo, 'Elige qué se vende.');
   exige(kg > 0, 'Indica los kilos.');
   exige(precio > 0, 'Indica el precio por kilo.');
+  exige(monto(db, kg * precio) > 0, 'El total da cero. Revisa los kilos y el precio.');
   exige(fechaValida(fecha) && fecha <= hoy(), 'La fecha de venta no puede ser futura.');
   const lotes = db.cosechas.filter(h => h.cultivo === d.cultivo && h.disp > 0 && h.fecha <= fecha).sort((a, b) => a.fecha.localeCompare(b.fecha) || a.id - b.id);
   const hay = redondea(lotes.reduce((s, h) => s + h.disp, 0));
   exige(hay + 1e-9 >= kg, `No alcanza: hay ${hay} kg de ${d.cultivo} en bodega.`);
-  const total = Math.round(kg * precio), abono = d.pago === undefined || d.pago === '' ? total : num(d.pago);
+  const total = monto(db, kg * precio), abono = d.pago === undefined || d.pago === '' ? total : monto(db, num(d.pago));
   exige(abono >= 0 && abono <= total, 'El pago no puede ser mayor que el total de la venta.');
   let falta = kg;
   const items = [];
@@ -162,22 +170,22 @@ export function deudas(db, fecha = hoy()) {
     const s = saldo(v);
     if (s <= 0) continue;
     const e = m.get(v.cliente) || { cliente: busca(db, 'clientes', v.cliente), monto: 0, ventas: 0, desde: v.fecha };
-    e.monto += s; e.ventas++; if (v.fecha < e.desde) e.desde = v.fecha;
+    e.monto = redondea(e.monto + s); e.ventas++; if (v.fecha < e.desde) e.desde = v.fecha;
     m.set(v.cliente, e);
   }
   return [...m.values()].map(e => ({ ...e, dias: entre(e.desde, fecha) })).sort((a, b) => b.monto - a.monto);
 }
-export function abonar(db, clienteId, monto, metodo = METODOS[0], fecha = hoy()) {
+export function abonar(db, clienteId, cuanto, metodo = METODOS[0], fecha = hoy()) {
   const id = Number(clienteId), abiertas = db.ventas.filter(v => v.cliente === id && saldo(v) > 0).sort((a, b) => a.fecha.localeCompare(b.fecha) || a.id - b.id);
-  const debe = abiertas.reduce((s, v) => s + saldo(v), 0);
-  let queda = Math.round(num(monto));
+  const debe = redondea(abiertas.reduce((s, v) => s + saldo(v), 0));
+  let queda = monto(db, num(cuanto));
   exige(queda > 0, 'Indica el monto del abono.');
   exige(queda <= debe, 'El abono es mayor que la deuda del cliente.');
   for (const v of abiertas) {
     if (!queda) break;
     const p = Math.min(queda, saldo(v));
     v.pagos.push({ fecha, monto: p, metodo });
-    queda -= p;
+    queda = redondea(queda - p);
   }
 }
 
@@ -211,13 +219,13 @@ export function dosis({ ha, dosisHa, mojamiento, estanque }) {
 
 // ---------- gastos ----------
 export function guardarGasto(db, d) {
-  const monto = Math.round(num(d.monto));
+  const valor = monto(db, num(d.monto));
   exige(fechaValida(d.fecha), 'Revisa la fecha.');
-  exige(monto > 0, 'Indica el monto.');
+  exige(valor > 0, 'Indica el monto.');
   exige(d.detalle?.trim(), 'Escribe en qué se gastó.');
   const estado = d.estado === 'por pagar' ? 'por pagar' : 'pagado';
   exige(estado === 'pagado' || fechaValida(d.vence), 'Indica cuándo vence.');
-  const g = { id: nuevoId(db), fecha: d.fecha, categoria: d.categoria || 'Otros', detalle: d.detalle.trim(), monto, cuartel: d.cuartel ? Number(d.cuartel) : null, estado, vence: estado === 'por pagar' ? d.vence : '', insumo: d.insumo || null, cantidad: d.cantidad || 0 };
+  const g = { id: nuevoId(db), fecha: d.fecha, categoria: d.categoria || 'Otros', detalle: d.detalle.trim(), monto: valor, cuartel: d.cuartel ? Number(d.cuartel) : null, estado, vence: estado === 'por pagar' ? d.vence : '', insumo: d.insumo || null, cantidad: d.cantidad || 0 };
   db.gastos.push(g);
   return g;
 }
@@ -226,15 +234,15 @@ export function pagarGasto(db, id) { const g = pide(db, 'gastos', id, 'Ese gasto
 // ---------- cuadrilla ----------
 export function anotarJornada(db, d) {
   const p = pide(db, 'personas', d.persona, 'Elige a la persona.');
-  pide(db, 'cuarteles', d.cuartel, 'Elige el cuartel.');
+  pide(db, 'cuarteles', d.cuartel, 'Elige la parcela.');
   const cant = num(d.cant), valor = num(d.valor);
   exige(fechaValida(d.fecha) && d.fecha <= hoy(), 'La jornada no puede tener fecha futura.');
   exige(cant > 0 && valor > 0, 'Indica la cantidad y el valor.');
-  const j = { id: nuevoId(db), fecha: d.fecha, persona: p.id, cuartel: Number(d.cuartel), modo: d.modo === 'trato' ? 'trato' : 'día', cant, valor, total: Math.round(cant * valor), pagada: !!d.pagada };
+  const j = { id: nuevoId(db), fecha: d.fecha, persona: p.id, cuartel: Number(d.cuartel), modo: d.modo === 'trato' ? 'trato' : 'día', cant, valor, total: monto(db, cant * valor), pagada: !!d.pagada };
   db.jornadas.push(j);
   return j;
 }
-export const debeA = (db, persona) => db.jornadas.filter(j => j.persona === persona && !j.pagada).reduce((s, j) => s + j.total, 0);
+export const debeA = (db, persona) => db.jornadas.filter(j => j.persona === persona && !j.pagada).reduce((s, j) => redondea(s + j.total), 0);
 export function pagarPersona(db, id) { const n = debeA(db, Number(id)); exige(n > 0, 'No hay jornadas por pagar.'); db.jornadas.forEach(j => { if (j.persona === Number(id)) j.pagada = true; }); return n; }
 export function guardarPersona(db, d) {
   exige(d.nombre?.trim(), 'Escribe el nombre.');
@@ -271,7 +279,7 @@ export function anular(db, tabla, id) {
 
 // ---------- resultado ----------
 // Las compras de insumos no son costo hasta que se usan: el costo entra por la labor, para no contarlo dos veces.
-// Los gastos generales (sin cuartel) se reparten por superficie.
+// Los gastos generales (sin parcela) se reparten por superficie.
 export function resultado(db) {
   const haTotal = db.cuarteles.reduce((s, c) => s + c.ha, 0) || 1;
   const generales = db.gastos.filter(g => g.categoria !== 'Insumos' && !g.cuartel).reduce((s, g) => s + g.monto, 0);

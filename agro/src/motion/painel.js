@@ -1,5 +1,5 @@
 // El panel del hero: monta el gráfico (barras en HTML), la burbuja en hover/toque, el selector de período y el estado
-// vivo (la cosecha que entra y el cuartel que cumple su carencia). Datos de demostración: Fundo Los Aromos, diciembre,
+// vivo (la cosecha que entra y la parcela que cumple su carencia). Datos de demostración: Finca Los Aromos, diciembre,
 // hoy = día 22. Los números cierran: "Cosecha del mes" = suma de ENT hasta hoy; "En bodega" = 1.500 kg de saldo
 // inicial + cosechado - despachado.
 import { reduzido } from './movimiento.js';

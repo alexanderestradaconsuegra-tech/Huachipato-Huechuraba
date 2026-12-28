@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import * as N from '../src/sistema/nucleo.js';
 import { demo } from '../src/sistema/demo.js';
 import * as A from '../src/sistema/asistencia.js';
+import { PAISES } from '../src/sistema/pais.js';
+import { plata, plataR, usaPais } from '../src/sistema/util.js';
 
 const H = N.hoy(), d = n => N.suma(H, n), falla = (f, re) => assert.throws(f, e => e instanceof N.ErrorCampo && re.test(e.message));
 function campo() {
@@ -99,7 +101,7 @@ test('la primera lectura entra, la segunda sale y la doble pasada no cuenta', ()
   const s = A.marcar(db, { codigo: '04A1B2', cuartel: c }, T('17:00'));
   assert.equal(s.tipo, 'salida'); assert.equal(s.marca.medio, 'QR'); assert.equal(s.marca.medioSale, 'Pulsera'); assert.equal(A.horas(s.marca), 9.5);
   falla(() => A.marcar(db, { codigo: 'NADIE', cuartel: c }, T('17:00')), /no registrado/); falla(() => A.marcar(db, { codigo: '', cuartel: c }, T('17:00')), /no registrado/);
-  falla(() => A.marcar(db, { codigo: q.codigo }, T('07:30')), /cuartel/); assert.equal(db.marcas.length, 1);
+  falla(() => A.marcar(db, { codigo: q.codigo }, T('07:30')), /parcela/); assert.equal(db.marcas.length, 1);
 });
 test('una salida olvidada no se come la entrada del día siguiente, y se corrige con motivo', () => {
   const { db, c, p } = conGente();
@@ -135,4 +137,30 @@ test('un cultivo nuevo recorre todo: cosecha, venta y resultado', () => {
   const { db, cli } = campo(), u = N.guardarCuartel(db, { nombre: 'Parrón', cultivo: 'Uva de mesa', variedad: 'Thompson', ha: 1 });
   const h = N.cosechar(db, { cuartel: u.id, fecha: H, kg: 500 }); N.vender(db, { cliente: cli, cultivo: 'Uva de mesa', kg: 200, precio: 1000 });
   assert.equal(h.disp, 300); assert.equal(N.stockCultivos(db)[0].cultivo, 'Uva de mesa'); assert.equal(N.resultado(db).filas.find(f => f.cuartel.id === u.id).ingresos, 200000);
+});
+
+// ---------- país y moneda ----------
+test('las cuentas respetan los centavos y no dejan saldos fantasma', () => {
+  const { db, c, cli } = campo();
+  N.cosechar(db, { cuartel: c, fecha: H, kg: 1000 });
+  const v = N.vender(db, { cliente: cli, cultivo: 'Tomate', kg: 33, precio: 0.37, pago: 0 }); assert.equal(v.total, 12.21);
+  for (const x of [0.1, 0.2, 11.91]) N.abonar(db, cli, x);
+  assert.equal(N.saldo(v), 0); assert.deepEqual(N.deudas(db), []);
+  falla(() => N.vender(db, { cliente: cli, cultivo: 'Tomate', kg: 0.1, precio: 0.01 }), /da cero/);
+  db.ajustes.moneda = 'CLP'; assert.equal(N.vender(db, { cliente: cli, cultivo: 'Tomate', kg: 33, precio: 0.37 }).total, 12);
+});
+test('una base anterior conserva sus pesos chilenos', () => {
+  const db = N.vacia(); delete db.ajustes.pais; delete db.ajustes.moneda; N.alDia(db); assert.equal(db.ajustes.pais, 'CL'); assert.equal(db.ajustes.moneda, 'CLP');
+});
+test('cada país escribe sus montos y el ejemplo se arma en todos', () => {
+  const sep = s => s.replace(/\s/g, ' ');
+  for (const [pais, a, b] of [['XX', 'US$1.234,50', 'US$0,32'], ['MX', '$1,234.50', '$0.32'], ['CO', '$1.235', '$0'], ['PE', 'S/ 1,234.50', 'S/ 0.32'], ['CL', '$1.235', '$0']]) {
+    usaPais({ pais, moneda: PAISES[pais].moneda }); assert.equal(sep(plata(1234.5)), a, pais); assert.equal(sep(plata(0.32)), b, pais);
+  }
+  usaPais({ pais: 'XX', moneda: 'USD' }); assert.equal(plataR(1234.5), 'US$1.235'); assert.equal(plataR(-1234.5), '-US$1.235'); assert.equal(plata(-0.001), 'US$0');
+  for (const p of Object.keys(PAISES)) {
+    const db = demo(p), { total, filas } = N.resultado(db);
+    assert.ok(total.margen > 0 && total.margen < total.ingresos * 0.75, `${p} ${total.margen / total.ingresos}`); assert.ok(db.ventas.every(v => v.total > 0 && v.precio > 0), p); assert.equal(filas.length, 6);
+    assert.ok(db.ventas.every(v => v.total === N.monto(db, v.total)), p);
+  }
 });
